@@ -269,48 +269,134 @@ func _draw_squad(flash: bool, armored: bool) -> void:
 
 
 func _draw_jeep(flash: bool) -> void:
-	var col := body_color if not flash else Color(0.95, 0.93, 0.88)
-	var dark := Color(0.15, 0.16, 0.14)
-	draw_rect(Rect2(-11, -6.5, 25, 17), Color(0, 0, 0, 0.36))
+	var col := Color(0.47, 0.49, 0.51) if not flash else Color(0.95, 0.95, 0.95)
+	var dark := Color(0.13, 0.14, 0.16)
+	var mid := Color(0.32, 0.34, 0.36)
+	var highlight := Color(0.67, 0.69, 0.71)
+	draw_rect(Rect2(-12, -8, 28, 17), Color(0, 0, 0, 0.38))
+
+	# Four road wheels with recessed steel hubs.
 	for wp: Vector2 in [Vector2(-9, -9.5), Vector2(6, -9.5), Vector2(-9, 6.5), Vector2(6, 6.5)]:
 		draw_rect(Rect2(wp.x, wp.y, 6.5, 3.2), dark)
-	# Headlight beams
-	draw_colored_polygon(PackedVector2Array([Vector2(12, -5), Vector2(24, -9), Vector2(24, -2)]), Color(1.0, 0.94, 0.65, 0.18))
-	draw_colored_polygon(PackedVector2Array([Vector2(12, 5), Vector2(24, 2), Vector2(24, 9)]), Color(1.0, 0.94, 0.65, 0.18))
-	# Chassis
-	draw_rect(Rect2(-12, -7, 24, 14), col)
-	draw_rect(Rect2(-12, -7, 24, 14), dark, false, 1.6)
-	# Spare tire at back
-	draw_rect(Rect2(-14, -4, 3, 8), dark)
-	# Windshield & crew bay
-	draw_rect(Rect2(2, -5.5, 4, 11), Color(0.32, 0.42, 0.46))
-	draw_rect(Rect2(-9, -5.5, 10, 11), col.darkened(0.24))
-	# Mounted rear MG
-	draw_line(Vector2(-3, 0), Vector2(6, 0), dark, 1.8)
+		draw_rect(Rect2(wp.x + 1.0, wp.y + 0.7, 4.5, 1.8), mid)
+		draw_line(Vector2(wp.x + 1.4, wp.y + 1.0), Vector2(wp.x + 5.0, wp.y + 1.0), highlight, 0.6)
+
+	# Angular utility-car hull, faceted fenders, and armored bumpers.
+	var hull := PackedVector2Array([
+		Vector2(-12, -6.5), Vector2(8, -6.5), Vector2(12, -5.0),
+		Vector2(14, -3.2), Vector2(14, 3.2), Vector2(12, 5.0),
+		Vector2(8, 6.5), Vector2(-11, 6.5), Vector2(-13, 4.5),
+		Vector2(-13, -4.5)
+	])
+	draw_colored_polygon(hull, col)
+	var hull_outline: PackedVector2Array = hull.duplicate()
+	hull_outline.append(hull[0])
+	draw_polyline(hull_outline, dark, 1.6)
+	draw_line(Vector2(-10, -5.4), Vector2(7, -5.4), highlight.darkened(0.22), 0.8)
+	draw_line(Vector2(-10, 5.4), Vector2(7, 5.4), highlight.darkened(0.22), 0.8)
+	draw_rect(Rect2(11.5, -6.0, 2.2, 12.0), mid)
+	draw_rect(Rect2(12.8, -5.2, 2.0, 2.0), highlight)
+	draw_rect(Rect2(12.8, 3.2, 2.0, 2.0), highlight)
+	draw_rect(Rect2(-13.8, -2.0, 2.8, 4.0), dark)
+	draw_rect(Rect2(-13.2, -1.1, 1.2, 2.2), mid)
+
+	# Hood, windshield, and a simple open cabin.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(6.5, -4.6), Vector2(10.5, -4.0), Vector2(11.2, -2.8),
+		Vector2(11.2, 2.8), Vector2(10.5, 4.0), Vector2(6.5, 4.6)
+	]), col.lightened(0.08))
+	draw_rect(Rect2(4.5, -4.8, 1.5, 9.6), Color(0.36, 0.39, 0.41))
+	draw_line(Vector2(4.9, -4.2), Vector2(4.9, 4.2), Color(0.62, 0.65, 0.67), 0.8)
+	draw_rect(Rect2(-9.5, -4.8, 13.0, 9.6), col.darkened(0.22))
+	draw_rect(Rect2(-8.5, -3.7, 4.8, 3.0), mid)
+	draw_rect(Rect2(-8.5, 0.7, 4.8, 3.0), mid)
+	draw_rect(Rect2(-8.0, -3.3, 3.8, 0.7), highlight.darkened(0.15))
+	draw_rect(Rect2(-8.0, 1.1, 3.8, 0.7), highlight.darkened(0.15))
+	draw_line(Vector2(-4.2, -4.7), Vector2(-4.2, 4.7), dark, 0.8)
+	draw_line(Vector2(2.6, -4.7), Vector2(2.6, 4.7), dark, 0.8)
+	for side in [-1.0, 1.0]:
+		draw_line(Vector2(-2.8, side * 6.0), Vector2(1.2, side * 6.0), mid, 0.9)
+		draw_circle(Vector2(3.4, side * 5.8), 0.75, highlight)
+
+	# Roof-mounted machine gun and armored swivel ring.
+	draw_circle(Vector2(-1.0, 0), 4.7, dark)
+	draw_circle(Vector2(-1.0, 0), 3.7, Color(0.40, 0.42, 0.44))
+	draw_arc(Vector2(-1.0, 0), 3.7, 0.0, TAU, 16, highlight, 0.9)
+	draw_rect(Rect2(0.0, -1.35, 9.2, 2.7), dark)
+	draw_rect(Rect2(1.0, -0.75, 6.4, 0.8), Color(0.60, 0.62, 0.64))
+	draw_rect(Rect2(7.5, -1.8, 2.6, 3.6), mid)
+	draw_rect(Rect2(9.4, -1.15, 1.2, 2.3), dark)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-3.2, -2.5), Vector2(0.5, -2.5), Vector2(2.0, -1.5),
+		Vector2(2.0, 1.5), Vector2(0.5, 2.5), Vector2(-3.2, 2.5)
+	]), Color(0.52, 0.54, 0.56))
+	draw_line(Vector2(-2.2, -1.8), Vector2(0.8, -1.8), highlight, 0.7)
+	draw_circle(Vector2(-1.0, 0), 1.0, dark)
 
 
 func _draw_apc(flash: bool) -> void:
-	var col := body_color if not flash else Color(0.95, 0.93, 0.88)
-	var dark := Color(0.15, 0.16, 0.15)
-	draw_rect(Rect2(-15, -8.5, 33, 21), Color(0, 0, 0, 0.38))
-	# Rear tracks + front armored wheels
-	draw_rect(Rect2(-15, -11.5, 19, 4.2), dark)
-	draw_rect(Rect2(-15, 7.3, 19, 4.2), dark)
-	draw_rect(Rect2(8, -11, 6, 3.2), dark)
-	draw_rect(Rect2(8, 7.8, 6, 3.2), dark)
-	# Sloped armored hull
+	var col := Color(0.36, 0.44, 0.28) if not flash else Color(0.95, 0.95, 0.92)
+	var dark := Color(0.12, 0.15, 0.12)
+	var track_col := Color(0.17, 0.20, 0.17)
+	var armor := Color(0.43, 0.51, 0.33) if not flash else col
+	draw_rect(Rect2(-15, -9, 33, 21), Color(0, 0, 0, 0.40))
+
+	# Full-length tracks with individual road wheels and tread cleats.
+	draw_rect(Rect2(-14.5, -12.0, 29.0, 4.4), track_col)
+	draw_rect(Rect2(-14.5, 7.6, 29.0, 4.4), track_col)
+	for wheel_x in [-10.0, -4.5, 1.0, 6.5, 12.0]:
+		for track_y in [-9.8, 9.8]:
+			draw_circle(Vector2(wheel_x, track_y), 2.0, Color(0.28, 0.32, 0.27))
+			draw_circle(Vector2(wheel_x, track_y), 0.8, Color(0.12, 0.14, 0.12))
+		draw_line(Vector2(wheel_x, -11.5), Vector2(wheel_x, -8.0), Color(0.39, 0.42, 0.35), 0.8)
+		draw_line(Vector2(wheel_x, 8.0), Vector2(wheel_x, 11.5), Color(0.39, 0.42, 0.35), 0.8)
+
+	# Sloped green hull and layered side armor.
 	var hull := PackedVector2Array([
-		Vector2(-15, -8), Vector2(11, -8), Vector2(16, -5),
-		Vector2(16, 5), Vector2(11, 8), Vector2(-15, 8)
+		Vector2(-14, -6.5), Vector2(-11, -8.0), Vector2(9, -8.0),
+		Vector2(13, -6.0), Vector2(16, -3.2), Vector2(16, 3.2),
+		Vector2(13, 6.0), Vector2(9, 8.0), Vector2(-11, 8.0),
+		Vector2(-14, 6.5)
 	])
 	draw_colored_polygon(hull, col)
-	var hull_out := hull.duplicate()
-	hull_out.append(hull[0])
-	draw_polyline(hull_out, dark, 1.7)
-	# Top hatch & swivel turret
-	draw_rect(Rect2(-11, -5, 16, 10), col.darkened(0.16))
-	draw_circle(Vector2(-1, 0), 4.8, col.lightened(0.08))
-	draw_line(Vector2(-1, 0), Vector2(11, 0), dark, 2.2)
+	var hull_outline: PackedVector2Array = hull.duplicate()
+	hull_outline.append(hull[0])
+	draw_polyline(hull_outline, dark, 1.7)
+	draw_line(Vector2(-11, -6.8), Vector2(8, -6.8), armor, 0.8)
+	draw_line(Vector2(-11, 6.8), Vector2(8, 6.8), col.darkened(0.30), 0.8)
+	for side in [-1.0, 1.0]:
+		var side_panel := PackedVector2Array([
+			Vector2(-10, side * 6.0), Vector2(-8, side * 7.2),
+			Vector2(8, side * 7.2), Vector2(12, side * 5.2),
+			Vector2(8, side * 4.6), Vector2(-8, side * 4.6)
+		])
+		draw_colored_polygon(side_panel, col.darkened(0.12))
+		draw_line(Vector2(-7, side * 5.0), Vector2(7, side * 5.0), armor.darkened(0.12), 0.7)
+
+	# Rear engine grille, troop compartment panels, and front glacis.
+	draw_rect(Rect2(-12.0, -4.6, 3.4, 9.2), col.darkened(0.22))
+	for vent in range(4):
+		var vent_x := -11.5 + float(vent) * 0.7
+		draw_line(Vector2(vent_x, -3.4), Vector2(vent_x, 3.4), Color(0.17, 0.21, 0.16), 0.6)
+	draw_rect(Rect2(-7.5, -5.3, 7.0, 10.6), col.lightened(0.04))
+	draw_rect(Rect2(-7.5, -5.3, 7.0, 10.6), dark, false, 1.0)
+	draw_line(Vector2(-6.5, -4.2), Vector2(-2.0, -4.2), armor, 0.8)
+	draw_rect(Rect2(8.7, -4.9, 4.0, 9.8), col.darkened(0.10))
+	draw_line(Vector2(9.5, -3.8), Vector2(12.0, -3.8), armor, 0.8)
+	draw_line(Vector2(9.5, 3.8), Vector2(12.0, 3.8), armor, 0.8)
+	draw_rect(Rect2(14.0, -4.5, 2.2, 9.0), dark)
+	draw_rect(Rect2(13.5, -4.1, 1.0, 1.7), Color(0.62, 0.67, 0.49))
+	draw_rect(Rect2(13.5, 2.4, 1.0, 1.7), Color(0.62, 0.67, 0.49))
+
+	# Compact roof hatch and forward-facing machine gun.
+	draw_rect(Rect2(-1.0, -5.0, 7.0, 10.0), col.darkened(0.16))
+	draw_rect(Rect2(-1.0, -5.0, 7.0, 10.0), dark, false, 1.0)
+	draw_circle(Vector2(2.5, 0), 3.5, dark)
+	draw_circle(Vector2(2.5, 0), 2.7, Color(0.42, 0.49, 0.33))
+	draw_arc(Vector2(2.5, 0), 2.7, 0.0, TAU, 16, armor, 0.8)
+	draw_rect(Rect2(4.5, -1.0, 6.0, 2.0), dark)
+	draw_line(Vector2(5.2, -0.5), Vector2(9.0, -0.5), armor, 0.7)
+	draw_rect(Rect2(9.8, -1.5, 1.8, 3.0), Color(0.35, 0.40, 0.29))
 
 
 func _draw_tank(flash: bool, scale_f: float, heavy: bool, boss: bool) -> void:

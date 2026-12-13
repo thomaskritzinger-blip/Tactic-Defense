@@ -226,8 +226,10 @@ func _fire_at(target: Node2D, stats: Dictionary) -> void:
 	var forward := Vector2(cos(turret_angle), sin(turret_angle))
 	var perp := Vector2(-forward.y, forward.x)
 	var barrel_len := 23.0 if tower_id == "mg" else (25.0 if tower_id == "cannon" else 31.0)
+	if tower_id == "cannon" and level >= 3:
+		barrel_len = 29.0
 	var lateral := 0.0
-	if level >= 3 and (tower_id == "mg" or tower_id == "cannon"):
+	if (tower_id == "mg" or tower_id == "cannon") and level == 2:
 		lateral = -4.2 if _barrel_toggle == 0 else 4.2
 	var muzzle_pos := position + forward * barrel_len + perp * lateral
 
@@ -255,27 +257,57 @@ func _draw() -> void:
 
 	var base_pts: PackedVector2Array = _octagon(24.5 if level >= 2 else 22.5)
 	var base_col := Color(0.34, 0.36, 0.33)
+	var inner_col := Color(0.43, 0.45, 0.42)
 	if level == 2:
 		base_col = Color(0.29, 0.32, 0.30)
 	elif level >= 3:
 		base_col = Color(0.23, 0.27, 0.25)
+	if tower_id == "mg":
+		match level:
+			1:
+				base_col = Color(0.29, 0.33, 0.24)
+				inner_col = Color(0.42, 0.46, 0.30)
+			2:
+				base_col = Color(0.26, 0.31, 0.23)
+				inner_col = Color(0.38, 0.43, 0.28)
+			_:
+				base_col = Color(0.23, 0.28, 0.21)
+				inner_col = Color(0.34, 0.39, 0.26)
+	elif tower_id == "cannon":
+		match level:
+			1:
+				base_col = Color(0.32, 0.33, 0.34)
+				inner_col = Color(0.48, 0.49, 0.49)
+			2:
+				base_col = Color(0.28, 0.30, 0.32)
+				inner_col = Color(0.43, 0.45, 0.47)
+			_:
+				base_col = Color(0.24, 0.26, 0.28)
+				inner_col = Color(0.38, 0.40, 0.42)
 	draw_colored_polygon(base_pts, base_col)
 	var base_outline: PackedVector2Array = base_pts.duplicate()
 	base_outline.append(base_pts[0])
 	draw_polyline(base_outline, Color(0.14, 0.15, 0.14), 2.2)
 
 	var inner_pts: PackedVector2Array = _octagon(18.0)
-	draw_colored_polygon(inner_pts, Color(0.43, 0.45, 0.42))
+	draw_colored_polygon(inner_pts, inner_col)
 	var inner_outline: PackedVector2Array = inner_pts.duplicate()
 	inner_outline.append(inner_pts[0])
 	draw_polyline(inner_outline, Color(0.20, 0.22, 0.20), 1.4)
+	if tower_id == "mg":
+		_draw_mg_hull_details()
+	elif tower_id == "cannon":
+		_draw_cannon_hull_details()
 
-	# Corner rivets / Tier 3 brass corner armor plates
+	# Corner rivets / Tier 3 reinforced armor plates
 	for i in range(4):
 		var a := float(i) * PI * 0.5 + PI * 0.25
 		var p := Vector2(cos(a), sin(a)) * 20.0
 		if level >= 3:
-			draw_circle(p, 3.8, Color(0.90, 0.74, 0.30))
+			var plate_color := Color(0.90, 0.74, 0.30)
+			if tower_id == "cannon":
+				plate_color = Color(0.65, 0.69, 0.72)
+			draw_circle(p, 3.8, plate_color)
 			draw_arc(p, 3.8, 0.0, TAU, 8, Color(0.16, 0.16, 0.15), 1.2)
 		elif level >= 2:
 			draw_circle(p, 2.4, Color(0.20, 0.22, 0.20))
@@ -306,7 +338,12 @@ func _draw() -> void:
 		var px := -total_w * 0.5 + float(i) * 8.0
 		var py := 21.5
 		draw_circle(Vector2(px, py), 3.1, Color(0.10, 0.11, 0.10))
-		draw_circle(Vector2(px, py), 2.1, Color(0.96, 0.78, 0.28) if level == 3 else accent)
+		var pip_color: Color = accent
+		if tower_id == "cannon":
+			pip_color = Color(0.78, 0.82, 0.84) if level == 3 else Color(0.57, 0.61, 0.64)
+		elif level == 3:
+			pip_color = Color(0.96, 0.78, 0.28)
+		draw_circle(Vector2(px, py), 2.1, pip_color)
 
 	# 4. Green tactical chevron badge when buffed by a nearby Radar tower!
 	if radar_dmg_bonus > 0.001:
@@ -317,59 +354,197 @@ func _draw() -> void:
 
 func _draw_mg_turret(accent: Color) -> void:
 	var rec := -_recoil
-	var dark := Color(0.14, 0.15, 0.14)
-	var steel := Color(0.32, 0.36, 0.30)
-	if level >= 3:
-		# Twin heavy MG barrels (matching Hangar Tier 3 icon!)
-		draw_rect(Rect2(4 + rec, -6.5, 20, 3.2), dark)
-		draw_rect(Rect2(4 + rec, 3.3, 20, 3.2), dark)
-		draw_rect(Rect2(10 + rec, -7.4, 9, 5.0), Color(0.48, 0.52, 0.44))
-		draw_rect(Rect2(10 + rec, 2.4, 9, 5.0), Color(0.48, 0.52, 0.44))
-	else:
-		draw_rect(Rect2(4 + rec, -2.1, 20, 4.2), dark)
-		if level == 2:
-			draw_rect(Rect2(10 + rec, -3.4, 8, 6.8), Color(0.46, 0.50, 0.43))
+	var dark := Color(0.12, 0.14, 0.12)
+	var steel := Color(0.31, 0.35, 0.30)
+	var barrel_ys: Array[float] = [0.0]
+	if level == 2:
+		barrel_ys = [-4.2, 4.2]
+	elif level >= 3:
+		barrel_ys = [-5.2, -3.1, -1.0, 1.0, 3.1, 5.2]
 
-	draw_circle(Vector2(rec * 0.4, 0), 11.8, steel)
-	draw_arc(Vector2(rec * 0.4, 0), 11.8, 0.0, TAU, 16, dark, 1.8)
-	draw_rect(Rect2(-9 + rec * 0.4, -7.5, 6.5, 15), accent.darkened(0.25))
-	draw_circle(Vector2(-1 + rec * 0.4, 0), 4.6, accent)
+	if level >= 3:
+		for i in range(barrel_ys.size()):
+			var by: float = barrel_ys[i]
+			draw_rect(Rect2(5 + rec, by - 0.9, 20, 1.8), dark)
+			draw_line(Vector2(7 + rec, by - 0.35), Vector2(22 + rec, by - 0.35), Color(0.48, 0.52, 0.43), 0.7)
+		# Armored muzzle plate with six visible barrel openings.
+		draw_rect(Rect2(22.5 + rec, -7.0, 4.0, 14.0), Color(0.40, 0.43, 0.37))
+		draw_rect(Rect2(23.5 + rec, -5.9, 2.4, 11.8), dark)
+		for by in barrel_ys:
+			draw_circle(Vector2(24.7 + rec, by), 0.72, Color(0.07, 0.08, 0.07))
+	elif level == 2:
+		for by in barrel_ys:
+			draw_rect(Rect2(4 + rec, by - 1.8, 21, 3.6), dark)
+			draw_rect(Rect2(9 + rec, by - 1.0, 12, 1.2), Color(0.46, 0.50, 0.42))
+			draw_rect(Rect2(20 + rec, by - 2.2, 3.0, 4.4), Color(0.43, 0.46, 0.40))
+	else:
+		draw_rect(Rect2(4 + rec, -2.5, 21, 5.0), dark)
+		draw_rect(Rect2(8 + rec, -1.35, 14, 1.0), Color(0.48, 0.52, 0.44))
+		draw_rect(Rect2(20 + rec, -3.1, 3.6, 6.2), Color(0.43, 0.46, 0.40))
+		draw_circle(Vector2(24.2 + rec, 0), 1.5, dark)
+
+	# Compact armored receiver and raised top plate.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-10 + rec * 0.4, -6.0), Vector2(-6 + rec * 0.4, -9.0),
+		Vector2(5 + rec * 0.4, -8.0), Vector2(11 + rec * 0.4, -4.5),
+		Vector2(11 + rec * 0.4, 4.5), Vector2(5 + rec * 0.4, 8.0),
+		Vector2(-6 + rec * 0.4, 9.0), Vector2(-10 + rec * 0.4, 6.0)
+	]), steel)
+	draw_arc(Vector2(rec * 0.4, 0), 11.8, 0.0, TAU, 20, dark, 1.8)
+	draw_line(Vector2(-7 + rec * 0.4, -7), Vector2(4 + rec * 0.4, -7), Color(0.58, 0.61, 0.52), 1.0)
+	draw_rect(Rect2(-8 + rec * 0.4, -5.0, 4.0, 10.0), accent.darkened(0.28))
+	draw_rect(Rect2(-7 + rec * 0.4, -3.5, 2.0, 7.0), Color(0.48, 0.51, 0.39))
+	draw_circle(Vector2(1 + rec * 0.4, 0), 4.4, Color(0.22, 0.26, 0.20))
+	draw_circle(Vector2(1 + rec * 0.4, 0), 2.8, accent)
+	draw_arc(Vector2(1 + rec * 0.4, 0), 4.4, 0.0, TAU, 16, Color(0.12, 0.14, 0.12), 1.1)
 
 	if _muzzle_flash > 0.0:
 		var ly := 0.0
-		if level >= 3:
+		if level == 2:
 			ly = -4.9 if _barrel_toggle == 0 else 4.9
 		if VisualAssets.soft_glow != null:
 			draw_texture_rect(VisualAssets.soft_glow, Rect2(20 + rec, ly - 10, 20, 20), false, Color(1.0, 0.82, 0.30, 0.92))
 		draw_circle(Vector2(26 + rec, ly), 3.0, Color(1.0, 0.98, 0.88))
 
 
+func _draw_mg_hull_details() -> void:
+	var plate := Color(0.35, 0.40, 0.26)
+	var shade := Color(0.17, 0.21, 0.16)
+	var highlight := Color(0.54, 0.58, 0.38)
+	var left_panel := PackedVector2Array([
+		Vector2(-17, -6), Vector2(-12, -14), Vector2(-7, -12),
+		Vector2(-7, -5), Vector2(-12, -3)
+	])
+	var right_panel := PackedVector2Array([
+		Vector2(17, -6), Vector2(12, -14), Vector2(7, -12),
+		Vector2(7, -5), Vector2(12, -3)
+	])
+	draw_colored_polygon(left_panel, plate)
+	draw_colored_polygon(right_panel, plate)
+	for panel in [left_panel, right_panel]:
+		var outline: PackedVector2Array = panel.duplicate()
+		outline.append(panel[0])
+		draw_polyline(outline, shade, 1.2)
+	draw_line(Vector2(-14, -7), Vector2(-10, -12), highlight, 0.8)
+	draw_line(Vector2(14, -7), Vector2(10, -12), highlight, 0.8)
+
+	var lower_panel := PackedVector2Array([
+		Vector2(-12, 12), Vector2(-8, 8), Vector2(8, 8),
+		Vector2(12, 12), Vector2(9, 16), Vector2(-9, 16)
+	])
+	draw_colored_polygon(lower_panel, plate.darkened(0.08))
+	var lower_outline: PackedVector2Array = lower_panel.duplicate()
+	lower_outline.append(lower_panel[0])
+	draw_polyline(lower_outline, shade, 1.2)
+	draw_line(Vector2(-7, 14), Vector2(7, 14), highlight.darkened(0.15), 0.8)
+	draw_rect(Rect2(-3.5, 15.0, 7.0, 1.4), Color(0.96, 0.68, 0.16))
+
+	for side in [-1.0, 1.0]:
+		draw_rect(Rect2(side * 13.0 - 1.1, -1.0, 2.2, 6.0), shade)
+		draw_line(Vector2(side * 13.0 - 0.4, 0.0), Vector2(side * 13.0 - 0.4, 3.0), highlight, 0.7)
+		draw_circle(Vector2(side * 11.5, -8.0), 1.35, Color(0.16, 0.18, 0.14))
+		draw_circle(Vector2(side * 11.5, -8.0), 0.55, Color(0.69, 0.70, 0.51))
+		draw_circle(Vector2(side * 11.5, 9.5), 1.35, Color(0.16, 0.18, 0.14))
+		draw_circle(Vector2(side * 11.5, 9.5), 0.55, Color(0.69, 0.70, 0.51))
+		draw_circle(Vector2(side * 16.0, 1.0), 1.5, Color(0.96, 0.70, 0.12))
+		draw_circle(Vector2(side * 16.0, 1.0), 0.6, Color(1.0, 0.94, 0.54))
+
+
+func _draw_cannon_hull_details() -> void:
+	var plate := Color(0.50, 0.52, 0.54)
+	var shade := Color(0.20, 0.22, 0.24)
+	var highlight := Color(0.70, 0.72, 0.74)
+	for side in [-1.0, 1.0]:
+		var panel := PackedVector2Array([
+			Vector2(side * 17.0, -6.0), Vector2(side * 13.0, -13.0),
+			Vector2(side * 8.0, -11.0), Vector2(side * 8.0, -5.0),
+			Vector2(side * 12.0, -3.0)
+		])
+		draw_colored_polygon(panel, plate)
+		var outline: PackedVector2Array = panel.duplicate()
+		outline.append(panel[0])
+		draw_polyline(outline, shade, 1.2)
+		draw_line(Vector2(side * 14.0, -7.0), Vector2(side * 10.0, -11.0), highlight, 0.8)
+		draw_rect(Rect2(side * 13.0 - 1.0, 0.0, 2.0, 5.0), shade)
+		draw_circle(Vector2(side * 11.5, 9.0), 1.5, shade)
+		draw_circle(Vector2(side * 11.5, 9.0), 0.6, highlight)
+
+	var front_plate := PackedVector2Array([
+		Vector2(-12, 12), Vector2(-8, 8), Vector2(8, 8),
+		Vector2(12, 12), Vector2(9, 16), Vector2(-9, 16)
+	])
+	draw_colored_polygon(front_plate, Color(0.41, 0.43, 0.45))
+	var front_outline: PackedVector2Array = front_plate.duplicate()
+	front_outline.append(front_plate[0])
+	draw_polyline(front_outline, shade, 1.2)
+	draw_line(Vector2(-6, 14), Vector2(6, 14), highlight, 0.8)
+	draw_rect(Rect2(-4.0, 15.0, 8.0, 1.2), shade)
+
+
 func _draw_cannon_turret(accent: Color) -> void:
 	var rec := -_recoil
-	var dark := Color(0.13, 0.14, 0.13)
-	var steel := Color(0.28, 0.30, 0.28)
+	var dark := Color(0.13, 0.14, 0.15)
+	var steel := Color(0.42, 0.44, 0.46)
+	var barrel_ys: Array[float] = [0.0]
+	if level == 2:
+		barrel_ys = [-4.2, 4.2]
 
 	if level >= 3:
-		draw_rect(Rect2(5 + rec, -7.5, 21, 5.0), dark)
-		draw_rect(Rect2(5 + rec, 2.5, 21, 5.0), dark)
-		draw_rect(Rect2(23 + rec, -8.3, 4.5, 6.6), Color(0.40, 0.41, 0.38))
-		draw_rect(Rect2(23 + rec, 1.7, 4.5, 6.6), Color(0.40, 0.41, 0.38))
+		draw_rect(Rect2(3 + rec, -5.2, 27, 10.4), dark)
+		draw_rect(Rect2(5 + rec, -3.8, 22, 7.6), Color(0.38, 0.40, 0.42))
+		draw_line(Vector2(7 + rec, -2.9), Vector2(24 + rec, -2.9), Color(0.69, 0.71, 0.73), 1.0)
+		draw_rect(Rect2(24 + rec, -6.5, 5.0, 13.0), Color(0.55, 0.57, 0.59))
+		draw_rect(Rect2(27 + rec, -4.4, 2.2, 8.8), dark)
+		draw_line(Vector2(25 + rec, -5.4), Vector2(25 + rec, 5.4), Color(0.75, 0.77, 0.78), 0.8)
+	elif level == 2:
+		for by in barrel_ys:
+			draw_rect(Rect2(4 + rec, by - 2.0, 23, 4.0), dark)
+			draw_rect(Rect2(6 + rec, by - 1.25, 18, 2.5), Color(0.43, 0.45, 0.47))
+			draw_line(Vector2(8 + rec, by - 0.75), Vector2(23 + rec, by - 0.75), Color(0.70, 0.72, 0.74), 0.8)
+			draw_rect(Rect2(23 + rec, by - 2.6, 3.5, 5.2), Color(0.56, 0.58, 0.60))
+			draw_rect(Rect2(25 + rec, by - 1.35, 1.6, 2.7), dark)
 	else:
-		draw_rect(Rect2(5 + rec, -3.8, 21, 7.6), dark)
-		draw_rect(Rect2(22 + rec, -4.8, 4.8, 9.6), Color(0.40, 0.41, 0.38))
+		draw_rect(Rect2(5 + rec, -3.5, 22, 7.0), dark)
+		draw_rect(Rect2(7 + rec, -2.4, 17, 4.8), Color(0.43, 0.45, 0.47))
+		draw_line(Vector2(9 + rec, -1.7), Vector2(23 + rec, -1.7), Color(0.70, 0.72, 0.74), 0.9)
+		draw_rect(Rect2(23 + rec, -4.5, 4.0, 9.0), Color(0.56, 0.58, 0.60))
+		draw_rect(Rect2(25 + rec, -2.3, 1.8, 4.6), dark)
 
-	draw_rect(Rect2(-12.5 + rec * 0.5, -11.5, 23, 23), steel)
-	draw_rect(Rect2(-12.5 + rec * 0.5, -11.5, 23, 23), dark, false, 2.0)
-	draw_rect(Rect2(-9.5 + rec * 0.5, -6.5, 6.5, 13), accent.darkened(0.12))
-	draw_circle(Vector2(1.5 + rec * 0.5, 0), 5.2, Color(0.44, 0.46, 0.43))
+	var ring_radius := 13.0 if level >= 3 else 11.5
+	draw_circle(Vector2(rec * 0.45, 0), ring_radius, Color(0.31, 0.33, 0.35))
+	draw_arc(Vector2(rec * 0.45, 0), ring_radius, 0.0, TAU, 24, dark, 1.8)
+	var body := PackedVector2Array([
+		Vector2(-13 + rec * 0.45, -7.5), Vector2(-9 + rec * 0.45, -11.0),
+		Vector2(5 + rec * 0.45, -10.0), Vector2(12 + rec * 0.45, -5.5),
+		Vector2(12 + rec * 0.45, 5.5), Vector2(5 + rec * 0.45, 10.0),
+		Vector2(-9 + rec * 0.45, 11.0), Vector2(-13 + rec * 0.45, 7.5)
+	])
+	draw_colored_polygon(body, steel)
+	var body_outline: PackedVector2Array = body.duplicate()
+	body_outline.append(body[0])
+	draw_polyline(body_outline, dark, 1.6)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-8 + rec * 0.45, -8.0), Vector2(3 + rec * 0.45, -8.0),
+		Vector2(8 + rec * 0.45, -5.0), Vector2(4 + rec * 0.45, -3.0),
+		Vector2(-8 + rec * 0.45, -4.0)
+	]), Color(0.62, 0.64, 0.66))
+	draw_line(Vector2(-7 + rec * 0.45, 7.0), Vector2(5 + rec * 0.45, 7.0), Color(0.28, 0.30, 0.32), 1.0)
+	var bolts: Array[Vector2] = [Vector2(-8, -7), Vector2(-8, 7), Vector2(8, -6), Vector2(8, 6)]
+	for bolt in bolts:
+		var bolt_pos: Vector2 = bolt + Vector2(rec * 0.45, 0)
+		draw_circle(bolt_pos, 1.25, dark)
+		draw_circle(bolt_pos, 0.55, Color(0.76, 0.78, 0.79))
+	for slot in range(3):
+		var sx := -3.0 + float(slot) * 2.4 + rec * 0.45
+		draw_line(Vector2(sx, -1.7), Vector2(sx, 1.7), Color(0.24, 0.26, 0.28), 1.0)
 
 	if _muzzle_flash > 0.0:
-		var ly := 0.0
-		if level >= 3:
-			ly = -5.0 if _barrel_toggle == 0 else 5.0
+		var ly := -4.2 if level == 2 and _barrel_toggle == 0 else (4.2 if level == 2 else 0.0)
 		if VisualAssets.soft_glow != null:
-			draw_texture_rect(VisualAssets.soft_glow, Rect2(20 + rec, ly - 15, 30, 30), false, Color(1.0, 0.55, 0.16, 0.95))
-		draw_circle(Vector2(28 + rec, ly), 4.2, Color(1.0, 0.94, 0.62))
+			var flash_size := 38.0 if level >= 3 else 30.0
+			var flash_x := 30.0 if level >= 3 else 27.0
+			draw_texture_rect(VisualAssets.soft_glow, Rect2(flash_x + rec - flash_size * 0.5, ly - flash_size * 0.5, flash_size, flash_size), false, Color(1.0, 0.62, 0.28, 0.95))
+		draw_circle(Vector2((30.0 if level >= 3 else 27.0) + rec, ly), 4.2 if level >= 3 else 3.6, Color(1.0, 0.94, 0.72))
 
 
 func _draw_sniper_turret(accent: Color) -> void:

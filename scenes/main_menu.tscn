@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bx0j5ck7xu65g"]
 
 [ext_resource type="Script" uid="uid://cc74o2u28l3db" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" uid="uid://d265x3xwmhk6u" path="res://scripts/game/tower.gd" id="2_ekxnf"]
 
 [node name="MainMenu" type="Control" unique_id=1182329892]
 layout_mode = 3
@@ -10,3 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
+
+[node name="Tower" type="Node2D" parent="." unique_id=1864375138]
+position = Vector2(-0.79500806, 0)
+script = ExtResource("2_ekxnf")
