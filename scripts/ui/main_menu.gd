@@ -3,6 +3,7 @@ extends Control
 const UITheme = preload("res://scripts/ui/ui_theme.gd")
 const HangarScript = preload("res://scripts/ui/hangar_screen.gd")
 const MinimapScript = preload("res://scripts/ui/mission_minimap.gd")
+const WeaponIconScript = preload("res://scripts/ui/weapon_icon.gd")
 
 var _radar_angle: float = 0.0
 var _selected_level: int = 1
@@ -17,6 +18,7 @@ var _level_buttons: Array = []
 var _briefing_title: Label
 var _briefing_desc: Label
 var _briefing_meta: Label
+var _footer_arsenal_box: HBoxContainer
 var _start_button: Button
 var _mute_button: Button
 var _vol_slider: HSlider
@@ -239,6 +241,23 @@ func _build_ui() -> void:
 	_briefing_meta.add_theme_font_size_override("font_size", 12)
 	_briefing_meta.add_theme_color_override("font_color", UITheme.COL_TEXT_DIM)
 	brief_vbox.add_child(_briefing_meta)
+
+	var arsenal_strip := VBoxContainer.new()
+	arsenal_strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	arsenal_strip.add_theme_constant_override("separation", 4)
+	footer_hbox.add_child(arsenal_strip)
+
+	var strip_lbl := Label.new()
+	strip_lbl.text = "VERFÜGBARE WAFFEN"
+	strip_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	strip_lbl.add_theme_font_size_override("font_size", 10)
+	strip_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT_DIM)
+	arsenal_strip.add_child(strip_lbl)
+
+	_footer_arsenal_box = HBoxContainer.new()
+	_footer_arsenal_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_footer_arsenal_box.add_theme_constant_override("separation", 5)
+	arsenal_strip.add_child(_footer_arsenal_box)
 
 	_start_button = Button.new()
 	_start_button.text = "MISSION ANSEHEN ▶"
@@ -498,7 +517,34 @@ func _refresh_all() -> void:
 	_briefing_meta.text = "Wellen: %d   •   Fronten: %d   •   Startbudget: $%d   •   Bunker-HP: %d   •   Hangar-Prämie (3★): $%d" % [
 		sel_waves.size(), sel_paths.size(), start_gold, int(diff_cfg["bunker_hp"]), max_pay
 	]
+	_refresh_footer_arsenal(_selected_level)
 	_start_button.disabled = not SaveManager.is_level_unlocked(_selected_level)
+
+
+func _refresh_footer_arsenal(mission_id: int) -> void:
+	for c in _footer_arsenal_box.get_children():
+		c.queue_free()
+
+	for t_id in GameData.TOWER_ORDER:
+		var avail := GameData.is_tower_available_in_mission(t_id, mission_id)
+		var max_t := SaveManager.get_max_unlocked_tower_tier(t_id, mission_id) if avail else 1
+		var ico := WeaponIconScript.new()
+		ico.custom_minimum_size = Vector2(36, 36)
+		ico.mouse_filter = Control.MOUSE_FILTER_STOP
+		ico.configure("turret", t_id, maxi(1, max_t), not avail, true)
+		var t_cfg: Dictionary = GameData.TOWERS[t_id]
+		ico.tooltip_text = "%s (%s)" % [str(t_cfg["name"]), "Verfügbar" if avail else ("Ab Mission %d" % int(GameData.TOWER_UNLOCK_MISSION.get(t_id, 1)))]
+		_footer_arsenal_box.add_child(ico)
+
+	for ab_id in GameData.ABILITY_ORDER:
+		var avail := GameData.is_ability_available_in_mission(ab_id, mission_id)
+		var ico := WeaponIconScript.new()
+		ico.custom_minimum_size = Vector2(34, 34)
+		ico.mouse_filter = Control.MOUSE_FILTER_STOP
+		ico.configure("symbol", ab_id, 1, not avail, true)
+		var ab_cfg: Dictionary = GameData.ABILITIES[ab_id]
+		ico.tooltip_text = "%s (%s)" % [str(ab_cfg["name"]), "Verfügbar" if avail else ("Ab Mission %d" % int(GameData.ABILITY_UNLOCK_MISSION.get(ab_id, 2)))]
+		_footer_arsenal_box.add_child(ico)
 
 
 func _open_mission_popup() -> void:
@@ -509,27 +555,42 @@ func _open_mission_popup() -> void:
 	_popup_title.text = "MISSION %d – %s" % [_selected_level, str(lvl["name"]).to_upper()]
 	_popup_minimap.set_level(lvl)
 
-	# Build authentic 5x3 green/grey LED arsenal indicator (Screenshot 2!)
+	# Build authentic 5x3 weapon-icon + green/grey LED arsenal indicator (Screenshot 2!)
 	for c in _popup_arsenal_box.get_children():
 		c.queue_free()
 
 	for t_id in GameData.TOWER_ORDER:
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
+		row.add_theme_constant_override("separation", 6)
 		_popup_arsenal_box.add_child(row)
-
-		var name_lbl := Label.new()
-		name_lbl.text = str(GameData.TOWERS[t_id]["short_name"]).to_upper()
-		name_lbl.custom_minimum_size = Vector2(78, 0)
-		name_lbl.add_theme_font_size_override("font_size", 14)
-		name_lbl.add_theme_color_override("font_color", Color(0.16, 0.17, 0.16))
-		row.add_child(name_lbl)
 
 		var avail := GameData.is_tower_available_in_mission(t_id, _selected_level)
 		var max_t := SaveManager.get_max_unlocked_tower_tier(t_id, _selected_level) if avail else 0
+
+		var sym := WeaponIconScript.new()
+		sym.custom_minimum_size = Vector2(28, 28)
+		sym.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sym.configure("symbol", t_id, 1, not avail, false)
+		row.add_child(sym)
+
+		var tur := WeaponIconScript.new()
+		tur.custom_minimum_size = Vector2(30, 30)
+		tur.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tur.configure("turret", t_id, maxi(1, max_t), not avail, true)
+		row.add_child(tur)
+
+		var name_lbl := Label.new()
+		name_lbl.text = str(GameData.TOWERS[t_id]["short_name"]).to_upper()
+		name_lbl.custom_minimum_size = Vector2(68, 0)
+		name_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		name_lbl.add_theme_font_size_override("font_size", 13)
+		name_lbl.add_theme_color_override("font_color", Color(0.14, 0.15, 0.14) if avail else Color(0.45, 0.46, 0.44))
+		row.add_child(name_lbl)
+
 		for tier in range(1, 4):
 			var led := Panel.new()
-			led.custom_minimum_size = Vector2(36, 26)
+			led.custom_minimum_size = Vector2(34, 24)
+			led.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = Color(0.46, 0.84, 0.28) if tier <= max_t else Color(0.68, 0.69, 0.66)
 			sb.border_color = Color(0.20, 0.22, 0.20)
@@ -537,6 +598,32 @@ func _open_mission_popup() -> void:
 			sb.set_corner_radius_all(4)
 			led.add_theme_stylebox_override("panel", sb)
 			row.add_child(led)
+
+	# Special abilities compact row
+	var ab_row := HBoxContainer.new()
+	ab_row.add_theme_constant_override("separation", 8)
+	_popup_arsenal_box.add_child(ab_row)
+
+	var ab_lbl := Label.new()
+	ab_lbl.text = "SPEZIAL:"
+	ab_lbl.custom_minimum_size = Vector2(66, 0)
+	ab_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ab_lbl.add_theme_font_size_override("font_size", 11)
+	ab_lbl.add_theme_color_override("font_color", Color(0.24, 0.25, 0.23))
+	ab_row.add_child(ab_lbl)
+
+	for ab_id in GameData.ABILITY_ORDER:
+		var ab_avail := GameData.is_ability_available_in_mission(ab_id, _selected_level)
+		var ab_ico := WeaponIconScript.new()
+		ab_ico.custom_minimum_size = Vector2(28, 28)
+		ab_ico.configure("symbol", ab_id, 1, not ab_avail, true)
+		ab_row.add_child(ab_ico)
+		var ab_name := Label.new()
+		ab_name.text = str(GameData.ABILITIES[ab_id]["name"]).left(4).to_upper()
+		ab_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ab_name.add_theme_font_size_override("font_size", 10)
+		ab_name.add_theme_color_override("font_color", Color(0.16, 0.18, 0.16) if ab_avail else Color(0.48, 0.49, 0.47))
+		ab_row.add_child(ab_name)
 
 	var max_pay := SaveManager.compute_mission_max_payout(_selected_level, _selected_diff)
 	_popup_payout.text = "Hangar-Belohnung (bis zu 3★): $%d  •  Dein Konto: $%d" % [max_pay, SaveManager.get_research_dollars()]

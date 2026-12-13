@@ -1,6 +1,7 @@
 extends Control
 
 const UITheme = preload("res://scripts/ui/ui_theme.gd")
+const WeaponIconScript = preload("res://scripts/ui/weapon_icon.gd")
 
 signal intro_dismissed()
 
@@ -36,6 +37,7 @@ var _tut_body: Label
 var _tut_next_btn: Button
 
 var _intro_panel: PanelContainer
+var _intro_icon: WeaponIconScript
 var _intro_title: Label
 var _intro_sub: Label
 var _intro_body: Label
@@ -128,18 +130,34 @@ func _build_weapon_intro_modal() -> void:
 	v.add_theme_constant_override("separation", 10)
 	_intro_panel.add_child(v)
 
+	var head_row := HBoxContainer.new()
+	head_row.add_theme_constant_override("separation", 14)
+	v.add_child(head_row)
+
+	_intro_icon = WeaponIconScript.new()
+	_intro_icon.custom_minimum_size = Vector2(76, 76)
+	_intro_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_intro_icon.configure("turret", "sniper", 1, false, true)
+	head_row.add_child(_intro_icon)
+
+	var head_col := VBoxContainer.new()
+	head_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head_col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head_col.add_theme_constant_override("separation", 4)
+	head_row.add_child(head_col)
+
 	_intro_title = Label.new()
-	_intro_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_intro_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_intro_title.add_theme_font_size_override("font_size", 22)
+	_intro_title.add_theme_font_size_override("font_size", 20)
 	_intro_title.add_theme_color_override("font_color", Color(0.12, 0.14, 0.12))
-	v.add_child(_intro_title)
+	head_col.add_child(_intro_title)
 
 	_intro_sub = Label.new()
-	_intro_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_intro_sub.add_theme_font_size_override("font_size", 14)
 	_intro_sub.add_theme_color_override("font_color", Color(0.18, 0.42, 0.14))
-	v.add_child(_intro_sub)
+	head_col.add_child(_intro_sub)
 
 	v.add_child(HSeparator.new())
 
@@ -208,6 +226,9 @@ func show_weapon_intro(mission_id: int) -> bool:
 	if SaveManager.has_seen_intro(mission_id):
 		return false
 	var info: Dictionary = GameData.WEAPON_INTROS[mission_id]
+	var w_id: String = str(info.get("id", "mg"))
+	var w_mode := "turret" if GameData.TOWERS.has(w_id) else "symbol"
+	_intro_icon.configure(w_mode, w_id, 1, false, true)
 	_intro_title.text = str(info["title"])
 	_intro_sub.text = str(info["subtitle"])
 	_intro_body.text = str(info["body"])

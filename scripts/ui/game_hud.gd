@@ -3,6 +3,7 @@ extends Control
 const UITheme = preload("res://scripts/ui/ui_theme.gd")
 const TowerScript = preload("res://scripts/game/tower.gd")
 const ObstacleScript = preload("res://scripts/game/obstacle.gd")
+const WeaponIconScript = preload("res://scripts/ui/weapon_icon.gd")
 
 signal tower_build_requested(tower_id: String)
 signal ability_requested(ability_id: String)
@@ -30,9 +31,14 @@ var _vol_slider: HSlider
 
 # Sidebar widgets
 var _tower_btns: Dictionary = {}
+var _tower_icons: Dictionary = {}
+var _tower_labels: Dictionary = {}
 var _ability_btns: Dictionary = {}
+var _ability_icons: Dictionary = {}
+var _ability_labels: Dictionary = {}
 var _wave_preview_label: Label
 var _early_wave_btn: Button
+var _inspector_icon: WeaponIconScript
 var _inspector_title: Label
 var _inspector_body: Label
 var _inspector_actions: VBoxContainer
@@ -172,7 +178,7 @@ func _build_sidebar() -> void:
 	add_child(panel)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 5)
 	panel.add_child(vbox)
 
 	# Section 1: Towers
@@ -187,14 +193,40 @@ func _build_sidebar() -> void:
 		var cfg: Dictionary = GameData.TOWERS[t_id]
 		var cost := int(cfg["levels"][0]["cost"])
 		var btn := Button.new()
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.custom_minimum_size = Vector2(0, 36)
-		btn.add_theme_font_size_override("font_size", 11)
-		btn.text = "[%s] %s – $%d" % [str(cfg["hotkey"]), str(cfg["short_name"]), cost]
+		btn.text = ""
+		btn.custom_minimum_size = Vector2(0, 34)
 		UITheme.style_button(btn, cfg["accent"])
 		btn.pressed.connect(func(): tower_build_requested.emit(t_id))
 		vbox.add_child(btn)
+
+		var row := HBoxContainer.new()
+		row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row.offset_left = 6
+		row.offset_right = -6
+		row.offset_top = 2
+		row.offset_bottom = -2
+		row.add_theme_constant_override("separation", 7)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(row)
+
+		var ico := WeaponIconScript.new()
+		ico.custom_minimum_size = Vector2(26, 26)
+		ico.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ico.configure("turret", t_id, 1, false, true)
+		row.add_child(ico)
+
+		var lbl := Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", UITheme.COL_TEXT)
+		lbl.text = "[%s] %s – $%d" % [str(cfg["hotkey"]), str(cfg["short_name"]), cost]
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(lbl)
+
 		_tower_btns[t_id] = btn
+		_tower_icons[t_id] = ico
+		_tower_labels[t_id] = lbl
 
 	vbox.add_child(HSeparator.new())
 
@@ -213,14 +245,41 @@ func _build_sidebar() -> void:
 		var ab_id: String = str(ab_id_val)
 		var cfg: Dictionary = GameData.ABILITIES[ab_id]
 		var btn := Button.new()
+		btn.text = ""
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0, 48)
-		btn.add_theme_font_size_override("font_size", 11)
+		btn.custom_minimum_size = Vector2(0, 50)
 		btn.tooltip_text = str(cfg["desc"])
 		UITheme.style_button(btn, cfg["accent"])
 		btn.pressed.connect(func(): ability_requested.emit(ab_id))
 		ab_hbox.add_child(btn)
+
+		var av := VBoxContainer.new()
+		av.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		av.offset_left = 2
+		av.offset_right = -2
+		av.offset_top = 2
+		av.offset_bottom = -2
+		av.alignment = BoxContainer.ALIGNMENT_CENTER
+		av.add_theme_constant_override("separation", 1)
+		av.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(av)
+
+		var a_ico := WeaponIconScript.new()
+		a_ico.custom_minimum_size = Vector2(22, 22)
+		a_ico.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		a_ico.configure("symbol", ab_id, 1, false, false)
+		av.add_child(a_ico)
+
+		var a_lbl := Label.new()
+		a_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		a_lbl.add_theme_font_size_override("font_size", 10)
+		a_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT)
+		a_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		av.add_child(a_lbl)
+
 		_ability_btns[ab_id] = btn
+		_ability_icons[ab_id] = a_ico
+		_ability_labels[ab_id] = a_lbl
 
 	vbox.add_child(HSeparator.new())
 
@@ -233,13 +292,13 @@ func _build_sidebar() -> void:
 
 	_wave_preview_label = Label.new()
 	_wave_preview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_wave_preview_label.custom_minimum_size = Vector2(0, 38)
+	_wave_preview_label.custom_minimum_size = Vector2(0, 28)
 	_wave_preview_label.add_theme_font_size_override("font_size", 11)
 	_wave_preview_label.add_theme_color_override("font_color", UITheme.COL_TEXT)
 	vbox.add_child(_wave_preview_label)
 
 	_early_wave_btn = Button.new()
-	_early_wave_btn.custom_minimum_size = Vector2(0, 34)
+	_early_wave_btn.custom_minimum_size = Vector2(0, 30)
 	_early_wave_btn.add_theme_font_size_override("font_size", 12)
 	UITheme.style_button(_early_wave_btn, UITheme.COL_GREEN, Color(0.20, 0.28, 0.20))
 	_early_wave_btn.pressed.connect(func(): call_early_wave_requested.emit())
@@ -257,10 +316,23 @@ func _build_sidebar() -> void:
 	insp_vbox.add_theme_constant_override("separation", 6)
 	insp_panel.add_child(insp_vbox)
 
+	var insp_head := HBoxContainer.new()
+	insp_head.add_theme_constant_override("separation", 8)
+	insp_vbox.add_child(insp_head)
+
+	_inspector_icon = WeaponIconScript.new()
+	_inspector_icon.custom_minimum_size = Vector2(30, 30)
+	_inspector_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_inspector_icon.visible = false
+	insp_head.add_child(_inspector_icon)
+
 	_inspector_title = Label.new()
+	_inspector_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_inspector_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_inspector_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_inspector_title.add_theme_font_size_override("font_size", 13)
 	_inspector_title.add_theme_color_override("font_color", UITheme.COL_AMBER)
-	insp_vbox.add_child(_inspector_title)
+	insp_head.add_child(_inspector_title)
 
 	_inspector_body = Label.new()
 	_inspector_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -483,16 +555,21 @@ func update_hud(state: Dictionary) -> void:
 	var mission_id: int = int(state.get("mission_id", 1))
 	for t_id in GameData.TOWER_ORDER:
 		var btn: Button = _tower_btns[t_id]
+		var ico: WeaponIconScript = _tower_icons[t_id]
+		var lbl: Label = _tower_labels[t_id]
 		var cfg: Dictionary = GameData.TOWERS[t_id]
 		var avail := GameData.is_tower_available_in_mission(t_id, mission_id)
 		var cost := int(cfg["levels"][0]["cost"])
+		ico.configure("turret", t_id, 1, not avail, true)
 		if not avail:
 			var req_m: int = int(GameData.TOWER_UNLOCK_MISSION.get(t_id, 1))
-			btn.text = "[%s] %s  (Ab Mission %d)" % [str(cfg["hotkey"]), str(cfg["short_name"]), req_m]
+			lbl.text = "[%s] %s  (Ab M%d)" % [str(cfg["hotkey"]), str(cfg["short_name"]), req_m]
+			lbl.add_theme_color_override("font_color", Color(0.55, 0.56, 0.53))
 			btn.disabled = true
 			UITheme.style_button(btn, Color(0.28, 0.29, 0.27), Color(0.14, 0.15, 0.14))
 		else:
-			btn.text = "[%s] %s – $%d  (%s)" % [str(cfg["hotkey"]), str(cfg["short_name"]), cost, str(cfg["role"]).left(20)]
+			lbl.text = "[%s] %s – $%d" % [str(cfg["hotkey"]), str(cfg["short_name"]), cost]
+			lbl.add_theme_color_override("font_color", UITheme.COL_TEXT if gold >= cost else Color(0.62, 0.60, 0.56))
 			btn.disabled = gold < cost
 			if build_id == t_id:
 				UITheme.style_button(btn, UITheme.COL_AMBER, Color(0.28, 0.30, 0.20))
@@ -502,25 +579,32 @@ func update_hud(state: Dictionary) -> void:
 	# Abilities (gated by mission unlock!)
 	for ab_id in GameData.ABILITY_ORDER:
 		var btn: Button = _ability_btns[ab_id]
+		var a_ico: WeaponIconScript = _ability_icons[ab_id]
+		var a_lbl: Label = _ability_labels[ab_id]
 		var cfg: Dictionary = GameData.get_effective_ability_stats(ab_id)
 		var avail := GameData.is_ability_available_in_mission(ab_id, mission_id)
 		var cd := float(ab_cds.get(ab_id, 0.0))
 		var at_mine_cap: bool = (ab_id == "mine" and active_mines >= int(cfg.get("max_active", 6)))
+		a_ico.configure("symbol", ab_id, 1, not avail, false)
 		if not avail:
 			var req_m: int = int(GameData.ABILITY_UNLOCK_MISSION.get(ab_id, 2))
-			btn.text = "[%s] %s\nAb M%d" % [str(cfg["hotkey"]), str(cfg["name"]), req_m]
+			a_lbl.text = "[%s] Ab M%d" % [str(cfg["hotkey"]), req_m]
+			a_lbl.add_theme_color_override("font_color", Color(0.54, 0.55, 0.52))
 			btn.disabled = true
 			UITheme.style_button(btn, Color(0.26, 0.27, 0.26), Color(0.14, 0.15, 0.14))
 			continue
 		if cd > 0.05:
-			btn.text = "[%s] %s\n%ds" % [str(cfg["hotkey"]), str(cfg["name"]), int(ceil(cd))]
+			a_lbl.text = "[%s] %ds" % [str(cfg["hotkey"]), int(ceil(cd))]
+			a_lbl.add_theme_color_override("font_color", Color(0.64, 0.64, 0.60))
 			btn.disabled = true
 		elif at_mine_cap:
-			btn.text = "[%s] %s\nMAX (%d)" % [str(cfg["hotkey"]), str(cfg["name"]), active_mines]
+			a_lbl.text = "[%s] MAX" % str(cfg["hotkey"])
+			a_lbl.add_theme_color_override("font_color", Color(0.76, 0.64, 0.36))
 			btn.disabled = true
 		else:
-			var extra: String = " (%d/6)" % active_mines if ab_id == "mine" else ""
-			btn.text = "[%s] %s\nBEREIT%s" % [str(cfg["hotkey"]), str(cfg["name"]), extra]
+			var extra: String = " %d/6" % active_mines if ab_id == "mine" else ""
+			a_lbl.text = "[%s] %s%s" % [str(cfg["hotkey"]), str(cfg["name"]).left(4), extra]
+			a_lbl.add_theme_color_override("font_color", UITheme.COL_TEXT)
 			btn.disabled = false
 
 		if active_ab == ab_id:
@@ -574,6 +658,8 @@ func _update_inspector(state: Dictionary) -> void:
 	if is_instance_valid(sel_tower):
 		var cfg: Dictionary = sel_tower.get_config()
 		var cur: Dictionary = sel_tower.get_level_stats()
+		_inspector_icon.visible = true
+		_inspector_icon.configure("turret", sel_tower.tower_id, sel_tower.level, false, true)
 		_inspector_title.text = "%s (Stufe %d/3)" % [str(cfg["short_name"]), int(sel_tower.level)]
 
 		if sel_tower.tower_id == "radar":
@@ -616,6 +702,7 @@ func _update_inspector(state: Dictionary) -> void:
 		_sell_btn.text = "VERKAUFEN [S]  (+$%d)" % sel_tower.get_sell_value()
 
 	elif is_instance_valid(sel_obs) and sel_obs.hp > 0.0:
+		_inspector_icon.visible = false
 		_inspector_title.text = "HINDERNIS: %s" % str(sel_obs.display_name).to_upper()
 		_inspector_body.text = "Struktur-HP: %d / %d\nRäumungs-Bonus: +$%d\n\nMarkiere das Hindernis, damit nahe Türme es beschießen und den Bauplatz freiräumen." % [
 			int(ceil(sel_obs.hp)), int(sel_obs.max_hp), int(sel_obs.reward)
@@ -631,6 +718,8 @@ func _update_inspector(state: Dictionary) -> void:
 	elif build_id != "" and GameData.TOWERS.has(build_id):
 		var cfg: Dictionary = GameData.TOWERS[build_id]
 		var lv1: Dictionary = cfg["levels"][0]
+		_inspector_icon.visible = true
+		_inspector_icon.configure("turret", build_id, 1, false, true)
 		_inspector_title.text = "BAUEN: %s" % str(cfg["name"]).to_upper()
 		_inspector_body.text = "Kosten: $%d\nSchaden: %d  •  Rate: %.2f/s\nReichweite: %d px\nRolle: %s\n\nLinksklick auf freies Feld zum Platzieren.\nShift+Klick für Mehrfachbau  •  Rechtsklick/Esc: Abbruch." % [
 			int(lv1["cost"]), int(lv1["damage"]), float(lv1["fire_rate"]), int(lv1["range"]), str(cfg["role"])
@@ -638,12 +727,15 @@ func _update_inspector(state: Dictionary) -> void:
 
 	elif active_ab != "" and GameData.ABILITIES.has(active_ab):
 		var cfg: Dictionary = GameData.ABILITIES[active_ab]
+		_inspector_icon.visible = true
+		_inspector_icon.configure("symbol", active_ab, 1, false, true)
 		_inspector_title.text = "FÄHIGKEIT: %s" % str(cfg["name"]).to_upper()
 		_inspector_body.text = "%s\n\nWirkungsradius: %d px\nCooldown: %ds\n\nLinksklick auf Spielfeld zum Auslösen.\nRechtsklick / Esc zum Abbrechen." % [
 			str(cfg["desc"]), int(cfg["radius"]), int(cfg["cooldown"])
 		]
 
 	else:
+		_inspector_icon.visible = false
 		_inspector_title.text = "KOMMANDO-INFO"
 		_inspector_body.text = "%s\n\n• Klick auf freies Feld → Radial-Baumenü\n• MG: +35%% Infanterie, schwach vs. Panzer\n• Kanone: Flächenschaden & +50%% Hindernisse\n• PaK: +75%% vs. Schwere Panzer\n• Radar: Verlangsamt & +15–30%% Schaden" % str(state["briefing"])
 

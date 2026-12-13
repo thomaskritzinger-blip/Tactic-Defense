@@ -710,7 +710,7 @@ func _on_projectile_impacted(proj_node: Node2D, hit_pos: Vector2, source_tower: 
 	_projectiles.erase(proj)
 	if proj.splash_radius > 0.0:
 		_effects.spawn_explosion(hit_pos, proj.splash_radius * 0.84, false)
-		_effects.add_crater(hit_pos, proj.splash_radius * 0.28, "crater")
+		_effects.add_crater(hit_pos, proj.splash_radius * 0.26, "crater", 2.2)
 		_on_camera_shake(2.4, 0.09)
 		AudioManager.play_sfx("explosion_small", 0.62, 0.12)
 		for e_val in _enemies.duplicate():
@@ -885,7 +885,7 @@ func _on_obstacle_destroyed(obs_node: Node2D) -> void:
 	if _selected_obstacle == obs:
 		_selected_obstacle = null
 	AudioManager.play_sfx("obstacle_destroy", 0.88, 0.08)
-	_effects.add_crater(obs.position, 22.0, "rubble")
+	_effects.add_crater(obs.position, 22.0, "rubble", 6.5)
 	_effects.spawn_debris(obs.position, 14, obs.get_debris_color())
 	_effects.spawn_explosion(obs.position, 34.0, false)
 	_effects.spawn_floating_text(obs.position + Vector2(0, -12), "GERÄUMT +$%d" % obs.reward, Color(0.55, 0.94, 0.48))

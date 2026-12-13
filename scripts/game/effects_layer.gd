@@ -4,7 +4,7 @@ const VisualAssets = preload("res://scripts/game/visual_assets.gd")
 
 signal camera_shake_requested(intensity: float, duration: float)
 
-var _decals: Array = []       # {pos, radius, kind, angle}
+var _decals: Array = []       # {pos, radius, kind, angle, time, duration}
 var _wrecks: Array = []       # {pos, angle, scale, time, duration}
 var _smokes: Array = []       # {pos, vel, size, time, duration, color}
 var _explosions: Array = []   # {pos, max_radius, time, duration, is_big, sparks}
@@ -37,14 +37,28 @@ func clear_all() -> void:
 	queue_redraw()
 
 
-func add_crater(pos: Vector2, radius: float = 22.0, kind: String = "crater") -> void:
+func add_crater(pos: Vector2, radius: float = 22.0, kind: String = "crater", duration: float = 4.5) -> void:
+	# Avoid stacking dark scorch marks on top of each other on the road
+	if kind == "crater":
+		for i in range(_decals.size() - 1, -1, -1):
+			var existing: Dictionary = _decals[i]
+			if str(existing["kind"]) == "crater":
+				var ep: Vector2 = existing["pos"]
+				if ep.distance_to(pos) < 16.0:
+					existing["time"] = 0.0
+					existing["radius"] = maxf(float(existing["radius"]), radius)
+					existing["duration"] = maxf(float(existing["duration"]), duration)
+					queue_redraw()
+					return
 	_decals.append({
 		"pos": pos,
 		"radius": radius,
 		"kind": kind,
 		"angle": randf() * TAU,
+		"time": 0.0,
+		"duration": duration,
 	})
-	if _decals.size() > 95:
+	if _decals.size() > 28:
 		_decals.pop_front()
 	queue_redraw()
 
@@ -55,9 +69,9 @@ func spawn_wreck(pos: Vector2, angle: float, scale_f: float = 1.0) -> void:
 		"angle": angle,
 		"scale": scale_f,
 		"time": 0.0,
-		"duration": 2.8,
+		"duration": 2.4,
 	})
-	if _wrecks.size() > 28:
+	if _wrecks.size() > 16:
 		_wrecks.pop_front()
 	queue_redraw()
 
@@ -135,12 +149,12 @@ func spawn_explosion(pos: Vector2, radius: float = 42.0, is_big: bool = false) -
 		"is_big": is_big,
 		"sparks": _make_sparks(12 if is_big else 6, radius * 1.2),
 	})
-	var smoke_cnt := 4 if is_big else 2
+	var smoke_cnt := 3 if is_big else 2
 	for i in range(smoke_cnt):
 		var off := Vector2(randf_range(-radius * 0.25, radius * 0.25), randf_range(-radius * 0.25, radius * 0.25))
-		spawn_smoke(pos + off, radius * (0.65 if is_big else 0.55), Color(0.16, 0.16, 0.15, 0.65), 0.95 if is_big else 0.6)
+		spawn_smoke(pos + off, radius * (0.58 if is_big else 0.48), Color(0.24, 0.24, 0.22, 0.48), 0.80 if is_big else 0.52)
 	if is_big:
-		add_crater(pos, radius * 0.45, "crater")
+		add_crater(pos, radius * 0.42, "crater", 4.2)
 		camera_shake_requested.emit(6.5, 0.28)
 	queue_redraw()
 
@@ -210,13 +224,20 @@ func _make_sparks(count: int, dist: float) -> Array:
 func step(sim_delta: float, on_airstrike_bomb: Callable) -> void:
 	var dirty := false
 
+	for i in range(_decals.size() - 1, -1, -1):
+		var d: Dictionary = _decals[i]
+		d["time"] = float(d["time"]) + sim_delta
+		dirty = true
+		if float(d["time"]) >= float(d["duration"]):
+			_decals.remove_at(i)
+
 	for i in range(_wrecks.size() - 1, -1, -1):
 		var w: Dictionary = _wrecks[i]
 		w["time"] = float(w["time"]) + sim_delta
 		dirty = true
-		if float(w["time"]) < 1.6 and randf() < sim_delta * 4.5:
+		if float(w["time"]) < 1.15 and randf() < sim_delta * 3.8:
 			var wp: Vector2 = w["pos"]
-			spawn_smoke(wp + Vector2(randf_range(-5, 5), randf_range(-5, 5)), 11.0, Color(0.18, 0.17, 0.16, 0.55), 0.7)
+			spawn_smoke(wp + Vector2(randf_range(-5, 5), randf_range(-5, 5)), 10.0, Color(0.24, 0.23, 0.22, 0.42), 0.62)
 		if float(w["time"]) >= float(w["duration"]):
 			_wrecks.remove_at(i)
 
@@ -301,21 +322,23 @@ func step(sim_delta: float, on_airstrike_bomb: Callable) -> void:
 
 
 func _draw() -> void:
-	# 1. Persistent craters / rubble decals
+	# 1. Fading craters / rubble decals (never permanently blacken the road!)
 	for d_val in _decals:
 		var d: Dictionary = d_val
 		var pos: Vector2 = d["pos"]
 		var r: float = float(d["radius"])
+		var t := clampf(float(d["time"]) / maxf(0.1, float(d["duration"])), 0.0, 1.0)
+		var fade := 1.0 - pow(t, 1.8)
 		if str(d["kind"]) == "rubble":
-			draw_circle(pos, r * 0.92, Color(0.22, 0.21, 0.19, 0.45))
+			draw_circle(pos, r * 0.92, Color(0.22, 0.21, 0.19, 0.36 * fade))
 			for j in range(6):
 				var a: float = float(d["angle"]) + float(j) * 1.05
 				var p: Vector2 = pos + Vector2(cos(a), sin(a)) * (r * 0.48)
-				draw_rect(Rect2(p - Vector2(3, 2), Vector2(6, 4)), Color(0.34, 0.33, 0.30, 0.60))
+				draw_rect(Rect2(p - Vector2(3, 2), Vector2(6, 4)), Color(0.34, 0.33, 0.30, 0.50 * fade))
 		else:
-			draw_circle(pos, r, Color(0.09, 0.09, 0.08, 0.52))
-			draw_circle(pos, r * 0.62, Color(0.05, 0.05, 0.05, 0.62))
-			draw_arc(pos, r * 0.96, 0.0, TAU, 16, Color(0.28, 0.25, 0.22, 0.36), 1.5)
+			draw_circle(pos, r, Color(0.14, 0.13, 0.12, 0.28 * fade))
+			draw_circle(pos, r * 0.58, Color(0.09, 0.09, 0.08, 0.32 * fade))
+			draw_arc(pos, r * 0.95, 0.0, TAU, 16, Color(0.30, 0.27, 0.23, 0.22 * fade), 1.3)
 
 	# 2. Smoldering fading vehicle/tank wrecks
 	for w_val in _wrecks:
