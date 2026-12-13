@@ -14,11 +14,13 @@ var is_targeted: bool = false
 var is_selected: bool = false
 var _hit_flash: float = 0.0
 var _pulse_time: float = 0.0
+var _template_variant: int = 0
 
 
 func setup(g_pos: Vector2i, o_type: String) -> void:
 	grid_pos = g_pos
 	obstacle_type = o_type
+	_template_variant = int(abs(g_pos.x * 37 + g_pos.y * 53 + (1 if o_type == "rock" else 0))) % 4
 	var cfg: Dictionary = GameData.OBSTACLES.get(o_type, GameData.OBSTACLES["trees"])
 	display_name = str(cfg["name"])
 	max_hp = float(cfg["hp"])
@@ -125,23 +127,81 @@ func _draw() -> void:
 
 
 func _draw_trees(flash: bool, dmg: float) -> void:
-	var offsets: Array[Vector2] = [Vector2(-11, -8), Vector2(11, -6), Vector2(-5, 11), Vector2(11, 10)]
-	var radii: Array[float] = [14.5, 13.5, 15.0, 11.5]
-	for i in range(offsets.size()):
-		if dmg > 0.65 and i == 3:
-			continue
-		if dmg > 0.85 and i == 1:
-			continue
-		var p: Vector2 = offsets[i]
-		var r: float = radii[i]
-		var base := Color(0.22, 0.28, 0.20) if not flash else Color(0.76, 0.74, 0.64)
-		var mid := Color(0.28, 0.36, 0.24) if not flash else Color(0.84, 0.82, 0.72)
-		var hi := Color(0.36, 0.44, 0.30) if not flash else Color(0.92, 0.90, 0.80)
-		draw_circle(p + Vector2(2.5, 2.5), r, Color(0.06, 0.08, 0.06, 0.45))
-		draw_circle(p, r, base)
-		draw_circle(p + Vector2(-1.5, -1.5), r * 0.72, mid)
-		draw_circle(p + Vector2(-3.0, -3.0), r * 0.42, hi)
-		draw_arc(p, r, 0.0, TAU, 12, Color(0.12, 0.16, 0.11), 1.4)
+	var base := Color(0.28, 0.36, 0.20) if not flash else Color(0.76, 0.74, 0.64)
+	var mid := Color(0.43, 0.52, 0.25) if not flash else Color(0.84, 0.82, 0.72)
+	var hi := Color(0.68, 0.76, 0.31) if not flash else Color(0.92, 0.90, 0.80)
+	var olive := Color(0.52, 0.62, 0.27) if not flash else hi
+	var shadow := Color(0.04, 0.07, 0.09, 0.48)
+
+	match _template_variant:
+		0:
+			var crowns: Array = [
+				[Vector2(-12, -10), 15.5], [Vector2(12, -7), 14.0],
+				[Vector2(-7, 12), 15.0], [Vector2(13, 12), 12.0],
+			]
+			for i in range(crowns.size()):
+				if dmg > 0.65 and i == 3:
+					continue
+				if dmg > 0.85 and i == 1:
+					continue
+				var p: Vector2 = crowns[i][0]
+				var r: float = crowns[i][1]
+				draw_circle(p + Vector2(3.5, 4.0), r, shadow)
+				draw_circle(p, r, base)
+				draw_circle(p + Vector2(-2.0, -3.0), r * 0.68, mid)
+				draw_circle(p + Vector2(-5.0, -7.0), r * 0.34, hi)
+				draw_circle(p + Vector2(5.0, 3.0), r * 0.20, olive)
+		1:
+			var lobes: Array = [
+				[Vector2(-16, 4), 13.5], [Vector2(-3, -10), 18.0],
+				[Vector2(14, 1), 15.5], [Vector2(5, 14), 13.0],
+			]
+			for i in range(lobes.size()):
+				if dmg > 0.72 and i == 3:
+					continue
+				var p: Vector2 = lobes[i][0]
+				var r: float = lobes[i][1]
+				draw_circle(p + Vector2(3.0, 4.0), r, shadow)
+				draw_circle(p, r, base)
+				draw_circle(p + Vector2(-3.0, -4.0), r * 0.76, olive)
+				draw_circle(p + Vector2(-7.0, -8.0), r * 0.28, hi)
+		2:
+			draw_circle(Vector2(4, 10) + Vector2(4.0, 5.0), 17.0, shadow)
+			draw_circle(Vector2(-10, 5) + Vector2(4.0, 5.0), 12.5, shadow)
+			var top_poly := PackedVector2Array([
+				Vector2(-20, 14), Vector2(-14, -8), Vector2(-4, -22),
+				Vector2(8, -19), Vector2(16, -5), Vector2(20, 12),
+				Vector2(8, 18), Vector2(-8, 20),
+			])
+			draw_colored_polygon(top_poly, base)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-14, -5), Vector2(-4, -21), Vector2(7, -17),
+				Vector2(10, -4), Vector2(-2, 4),
+			]), mid)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-4, -20), Vector2(7, -17), Vector2(3, -8),
+				Vector2(-7, -10),
+			]), hi)
+			draw_circle(Vector2(10, 8), 10.0, olive)
+			if dmg > 0.55:
+				draw_circle(Vector2(-11, 10), 7.0, base.darkened(0.18))
+		3:
+			var bushlets: Array = [
+				[Vector2(-17, -8), 10.5], [Vector2(-4, -13), 13.0],
+				[Vector2(10, -10), 11.5], [Vector2(-10, 8), 13.5],
+				[Vector2(5, 7), 15.0], [Vector2(17, 12), 8.5],
+			]
+			for i in range(bushlets.size()):
+				if dmg > 0.60 and i == 5:
+					continue
+				if dmg > 0.82 and i == 2:
+					continue
+				var p: Vector2 = bushlets[i][0]
+				var r: float = bushlets[i][1]
+				draw_circle(p + Vector2(3.0, 3.5), r, shadow)
+				draw_circle(p, r, base if i % 2 == 0 else olive)
+				draw_circle(p + Vector2(-2.5, -3.5), r * 0.62, mid)
+				draw_circle(p + Vector2(-5.0, -6.0), r * 0.25, hi)
 
 
 func _draw_crates(flash: bool, dmg: float) -> void:
@@ -179,20 +239,85 @@ func _draw_sandbags(flash: bool, _dmg: float) -> void:
 
 
 func _draw_rock(flash: bool, dmg: float) -> void:
-	var poly := PackedVector2Array([
-		Vector2(-21, -8), Vector2(-10, -22), Vector2(12, -19),
-		Vector2(23, -4), Vector2(18, 16), Vector2(-4, 22), Vector2(-22, 10),
-	])
-	var main_col := Color(0.41, 0.42, 0.40) if not flash else Color(0.84, 0.84, 0.82)
-	var hi_col := Color(0.54, 0.55, 0.52) if not flash else Color(0.94, 0.94, 0.92)
-	draw_colored_polygon(poly, main_col)
-	draw_colored_polygon(PackedVector2Array([Vector2(-12, -14), Vector2(8, -14), Vector2(11, -2), Vector2(-6, 3), Vector2(-15, -3)]), hi_col)
-	var closed_poly: PackedVector2Array = poly.duplicate()
-	closed_poly.append(poly[0])
-	draw_polyline(closed_poly, Color(0.18, 0.19, 0.18), 2.0)
+	var main_col := Color(0.86, 0.70, 0.58) if not flash else Color(0.94, 0.90, 0.84)
+	var mid_col := Color(0.72, 0.54, 0.43) if not flash else Color(0.86, 0.78, 0.68)
+	var hi_col := Color(1.00, 0.84, 0.64) if not flash else Color(1.00, 0.96, 0.88)
+	var dark_col := Color(0.48, 0.38, 0.34) if not flash else Color(0.72, 0.66, 0.58)
+	var shadow := Color(0.04, 0.08, 0.12, 0.50)
+
+	match _template_variant:
+		0:
+			var poly := PackedVector2Array([
+				Vector2(-24, -5), Vector2(-15, -22), Vector2(7, -25),
+				Vector2(24, -10), Vector2(20, 15), Vector2(-2, 23), Vector2(-23, 10),
+			])
+			draw_colored_polygon(poly, main_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-15, -22), Vector2(7, -25), Vector2(10, -8),
+				Vector2(-6, -1), Vector2(-20, -8),
+			]), hi_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(10, -8), Vector2(24, -10), Vector2(20, 15),
+				Vector2(4, 10),
+			]), mid_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-6, -1), Vector2(10, -8), Vector2(4, 10),
+				Vector2(-2, 23), Vector2(-23, 10),
+			]), main_col.darkened(0.10))
+			draw_polyline(PackedVector2Array([poly[0], poly[1], poly[2], poly[3], poly[4], poly[5], poly[6], poly[0]]), dark_col, 1.8)
+		1:
+			var big := PackedVector2Array([
+				Vector2(-21, -18), Vector2(-5, -27), Vector2(13, -20),
+				Vector2(21, 2), Vector2(9, 20), Vector2(-12, 16), Vector2(-24, 3),
+			])
+			draw_colored_polygon(big, main_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-21, -18), Vector2(-5, -27), Vector2(13, -20),
+				Vector2(7, -7), Vector2(-11, -4),
+			]), hi_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(7, -7), Vector2(13, -20), Vector2(21, 2),
+				Vector2(9, 20), Vector2(4, 7),
+			]), mid_col)
+			draw_polyline(PackedVector2Array([big[0], big[1], big[2], big[3], big[4], big[5], big[6], big[0]]), dark_col, 1.8)
+			if dmg < 0.62:
+				draw_colored_polygon(PackedVector2Array([
+					Vector2(13, 15), Vector2(24, 9), Vector2(28, 20),
+					Vector2(20, 27), Vector2(10, 24),
+				]), hi_col)
+		2:
+			var tall := PackedVector2Array([
+				Vector2(-18, 18), Vector2(-20, -8), Vector2(-7, -25),
+				Vector2(11, -21), Vector2(22, -4), Vector2(17, 19),
+				Vector2(3, 25), Vector2(-12, 23),
+			])
+			draw_colored_polygon(tall, main_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-7, -25), Vector2(11, -21), Vector2(13, -7),
+				Vector2(2, 4), Vector2(-15, -2), Vector2(-20, -8),
+			]), hi_col)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(13, -7), Vector2(22, -4), Vector2(17, 19),
+				Vector2(3, 25), Vector2(2, 4),
+			]), mid_col)
+			draw_polyline(PackedVector2Array([tall[0], tall[1], tall[2], tall[3], tall[4], tall[5], tall[6], tall[7], tall[0]]), dark_col, 2.0)
+		3:
+			var pieces: Array = [
+				[Vector2(-16, -5), PackedVector2Array([Vector2(-27, -1), Vector2(-21, -17), Vector2(-5, -13), Vector2(2, 2), Vector2(-7, 12), Vector2(-23, 10)])],
+				[Vector2.ZERO, PackedVector2Array([Vector2(-7, 3), Vector2(3, -13), Vector2(18, -10), Vector2(24, 5), Vector2(14, 17), Vector2(-2, 16)])],
+				[Vector2.ZERO, PackedVector2Array([Vector2(-17, 12), Vector2(-8, 8), Vector2(2, 18), Vector2(-3, 27), Vector2(-19, 24)])],
+			]
+			for i in range(pieces.size()):
+				if dmg > 0.72 and i == 2:
+					continue
+				var poly: PackedVector2Array = pieces[i][1]
+				draw_colored_polygon(poly, hi_col if i == 0 else main_col)
+				var closed_poly: PackedVector2Array = poly.duplicate()
+				closed_poly.append(poly[0])
+				draw_polyline(closed_poly, dark_col, 1.5)
 	if dmg > 0.25:
-		draw_line(Vector2(-8, -10), Vector2(4, 5), Color(0.12, 0.12, 0.12), 2.0)
-		draw_line(Vector2(4, 5), Vector2(13, 2), Color(0.12, 0.12, 0.12), 1.5)
+		draw_line(Vector2(-8, -12), Vector2(3, 3), dark_col, 2.0)
+		draw_line(Vector2(3, 3), Vector2(12, 0), dark_col, 1.4)
 
 
 func _draw_house(flash: bool, dmg: float) -> void:
