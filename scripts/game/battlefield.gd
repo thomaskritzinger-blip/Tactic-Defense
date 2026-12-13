@@ -8,9 +8,9 @@ const THEME_PALETTES: Dictionary = {
 	"mud": {
 		"ground_a": Color(0.26, 0.27, 0.24),
 		"ground_b": Color(0.24, 0.25, 0.22),
-		"road": Color(0.36, 0.34, 0.29),
-		"road_edge": Color(0.19, 0.18, 0.16),
-		"road_rut": Color(0.29, 0.27, 0.23),
+		"road": Color(0.50, 0.38, 0.27),
+		"road_edge": Color(0.26, 0.19, 0.14),
+		"road_rut": Color(0.34, 0.24, 0.17),
 	},
 	"concrete": {
 		"ground_a": Color(0.27, 0.28, 0.28),
@@ -75,6 +75,7 @@ var wave_countdown_ratio: float = 0.0
 var wave_active_paths: Array = []
 
 var _ground_specks: Array = []
+var _road_details: Array = []
 
 
 func _ready() -> void:
@@ -118,6 +119,20 @@ func setup(lvl: Dictionary, max_bunker_hp: int) -> void:
 			"r": rng.randf_range(1.2, 4.2),
 			"dark": rng.randf() < 0.65,
 		})
+
+	_road_details.clear()
+	for tile_val in road_tiles.keys():
+		var tile: Vector2i = tile_val
+		var tile_origin := Vector2(tile.x * GameData.TILE_SIZE, tile.y * GameData.TILE_SIZE)
+		var detail_count: int = rng.randi_range(3, 6)
+		for i in range(detail_count):
+			_road_details.append({
+				"pos": tile_origin + Vector2(rng.randf_range(9.0, 55.0), rng.randf_range(9.0, 55.0)),
+				"size": rng.randf_range(2.0, 6.5),
+				"shade": rng.randi_range(0, 4),
+				"angle": rng.randf_range(-2.4, 2.4),
+				"kind": rng.randi_range(0, 2),
+			})
 	queue_redraw()
 
 
@@ -197,6 +212,40 @@ func _draw() -> void:
 		if road_tiles.has(tile + Vector2i(0, 1)) or road_tiles.has(tile + Vector2i(0, -1)):
 			draw_line(Vector2(center.x - 11, top + 3), Vector2(center.x - 11, bottom - 3), pal["road_rut"], 2.6)
 			draw_line(Vector2(center.x + 11, top + 3), Vector2(center.x + 11, bottom - 3), pal["road_rut"], 2.6)
+
+	# Irregular soil patches, gravel and small flat stones along the road.
+	var stone_shades: Array[Color] = [
+		Color(0.48, 0.44, 0.38),
+		Color(0.61, 0.56, 0.47),
+		Color(0.74, 0.68, 0.56),
+		Color(0.38, 0.30, 0.23),
+		Color(0.58, 0.41, 0.29),
+	]
+	for detail_val in _road_details:
+		var detail: Dictionary = detail_val
+		var pos: Vector2 = detail["pos"]
+		if not road_tiles.has(Vector2i(floori(pos.x / ts), floori(pos.y / ts))):
+			continue
+		var size: float = float(detail["size"])
+		var shade: int = int(detail["shade"])
+		var angle: float = float(detail["angle"])
+		var kind: int = int(detail["kind"])
+		draw_set_transform(pos, angle, Vector2.ONE)
+		if kind == 0:
+			draw_circle(Vector2(1.0, 1.5), size * 0.72, Color(0.20, 0.14, 0.10, 0.32))
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(-size, size * 0.25), Vector2(-size * 0.55, -size * 0.72),
+				Vector2(size * 0.48, -size * 0.82), Vector2(size, size * 0.10),
+				Vector2(size * 0.38, size * 0.68),
+			]), stone_shades[shade])
+			draw_line(Vector2(-size * 0.55, -size * 0.72), Vector2(size * 0.48, -size * 0.82), stone_shades[4].lightened(0.12), 0.8)
+		elif kind == 1:
+			draw_rect(Rect2(-size * 0.85, -size * 0.42, size * 1.7, size * 0.84), stone_shades[3 + (shade % 2)])
+			draw_rect(Rect2(-size * 0.45, -size * 0.32, size * 0.62, size * 0.18), stone_shades[shade].lightened(0.10))
+		else:
+			draw_circle(Vector2.ZERO, size * 0.58, stone_shades[shade])
+			draw_circle(Vector2(-size * 0.18, -size * 0.20), size * 0.28, stone_shades[shade].lightened(0.16))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Seamless procedural WWII surface grain over ground & roads
 	if VisualAssets.ground_grain != null:
