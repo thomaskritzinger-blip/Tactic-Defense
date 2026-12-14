@@ -75,7 +75,7 @@ const DIFFICULTIES: Dictionary = {
 	"recruit": {
 		"id": "recruit",
 		"name": "Rekrut",
-		"desc": "Mehr Startbudget (+20 %), 25 Bunker-HP, 22 % schwächere Gegner (0.85x Hangar-$).",
+		"desc": "Mehr Startbudget (+20 %), 25 Bunker-HP, 22 % schwächere Gegner (0.85x Research-$).",
 		"hp_mult": 0.78,
 		"gold_mult": 1.20,
 		"bunker_hp": 25,
@@ -86,7 +86,7 @@ const DIFFICULTIES: Dictionary = {
 	"tactician": {
 		"id": "tactician",
 		"name": "Taktiker",
-		"desc": "Anspruchsvolle Original-Kampagne: Hangar-Forschung ab Mitte zwingend nötig.",
+		"desc": "Anspruchsvolle Original-Kampagne: Defense Research ab Mitte zwingend nötig.",
 		"hp_mult": 1.00,
 		"gold_mult": 1.00,
 		"bunker_hp": 20,
@@ -97,7 +97,7 @@ const DIFFICULTIES: Dictionary = {
 	"hardcore": {
 		"id": "hardcore",
 		"name": "Hardcore",
-		"desc": "Gnadenlos: +30 % Gegner-HP, -10 % Startgeld, 15 Bunker-HP (+35 % Hangar-$!).",
+		"desc": "Gnadenlos: +30 % Gegner-HP, -10 % Startgeld, 15 Bunker-HP (+35 % Research-$!).",
 		"hp_mult": 1.30,
 		"gold_mult": 0.90,
 		"bunker_hp": 15,
@@ -133,19 +133,19 @@ const WEAPON_INTROS: Dictionary = {
 		"id": "mine",
 		"title": "NEUE SPEZIALWAFFE: PANZERMINE",
 		"subtitle": "Verfügbar ab Mission 2  •  Hotkey [Q]",
-		"body": "Panzerminen können direkt auf jeder Straße platziert werden (bis zu 6 gleichzeitig).\n\n• Fährt ein feindlicher Konvoi über eine Mine, detoniert sie mit massivem Flächenschaden.\n• Ideal, um schnelle Spähwagen abzufangen oder Durchbrüche vor dem Bunker zu stoppen.\n• Im HANGAR kannst du Sprengkraft, Radius und Nachladezeit dauerhaft verbessern!",
+		"body": "Panzerminen können direkt auf jeder Straße platziert werden (bis zu 6 gleichzeitig).\n\n• Fährt ein feindlicher Konvoi über eine Mine, detoniert sie mit massivem Flächenschaden.\n• Ideal, um schnelle Spähwagen abzufangen oder Durchbrüche vor dem Bunker zu stoppen.\n• In DEFENSE RESEARCH kannst du Sprengkraft, Radius und Nachladezeit dauerhaft verbessern!",
 	},
 	3: {
 		"id": "sniper",
 		"title": "NEUER TURM: SCHARFSCHÜTZEN-TURM (PaK)",
 		"subtitle": "Verfügbar ab Mission 3  •  Hotkey [3]",
-		"body": "Das schwere Panzerabwehr-Geschütz besitzt eine enorme Reichweite und panzerbrechende Munition (+85 % Schaden gegen schwere Panzer!).\n\n• Platziere PaK-Türme im Hinterland, um das halbe Schlachtfeld abzudecken.\n• Stelle die Zielpriorität auf „STARK“, damit sie gezielt Panzer und Bosse ausschalten.\n• Stufe 2 & 3 sowie Schaden/Reichweite/Feuerrate sind ab sofort im HANGAR erforschbar!",
+		"body": "Das schwere Panzerabwehr-Geschütz besitzt eine enorme Reichweite und panzerbrechende Munition (+85 % Schaden gegen schwere Panzer!).\n\n• Platziere PaK-Türme im Hinterland, um das halbe Schlachtfeld abzudecken.\n• Stelle die Zielpriorität auf „STARK“, damit sie gezielt Panzer und Bosse ausschalten.\n• Stufe 2 & 3 sowie Schaden/Reichweite/Feuerrate sind ab sofort in DEFENSE RESEARCH erforschbar!",
 	},
 	4: {
 		"id": "slow",
 		"title": "NEUER TURM: VERLANGSAMUNGS-TURM",
 		"subtitle": "Verfügbar ab Mission 4  •  Hotkey [4]",
-		"body": "Der Verlangsamungs-Turm sendet Störimpulse aus, die alle Gegner im Radius drastisch abbremsen (42 % bis 64 %) UND sie für alle anderen Türme verwundbarer machen (+15 % bis +28 % Schaden!).\n\n• Kombiniere ihn an Kurven mit Kanonen und PaK für tödliche Kill-Zonen.\n• Im HANGAR lassen sich höhere Stufen, Reichweite und Impuls-Stärke erforschen!",
+		"body": "Der Verlangsamungs-Turm sendet Störimpulse aus, die alle Gegner im Radius drastisch abbremsen (42 % bis 64 %) UND sie für alle anderen Türme verwundbarer machen (+15 % bis +28 % Schaden!).\n\n• Kombiniere ihn an Kurven mit Kanonen und PaK für tödliche Kill-Zonen.\n• In DEFENSE RESEARCH lassen sich höhere Stufen, Reichweite und Impuls-Stärke erforschen!",
 	},
 	5: {
 		"id": "teleport",
@@ -157,13 +157,13 @@ const WEAPON_INTROS: Dictionary = {
 		"id": "radar",
 		"title": "NEUER TURM: TAKTIK-RADAR",
 		"subtitle": "Verfügbar ab Mission 6  •  Hotkey [5]",
-		"body": "Das Taktik-Radar feuert nicht selbst, sondern verstärkt ALLE befreundeten Türme in seinem Radius!\n\n• Stufe 1: +18 % Schaden & +12 % Reichweite für jeden Turm in Reichweite.\n• Stufe 2 & 3 (im Hangar erforschbar): Bis zu +42 % Schaden & +26 % Reichweite!\n• Platziere ein Radar mitten in dein zentrales Turm-Cluster, um die Feuerkraft zu multiplizieren!",
+		"body": "Das Taktik-Radar feuert nicht selbst, sondern verstärkt ALLE befreundeten Türme in seinem Radius!\n\n• Stufe 1: +18 % Schaden & +12 % Reichweite für jeden Turm in Reichweite.\n• Stufe 2 & 3 (in Defense Research erforschbar): Bis zu +42 % Schaden & +26 % Reichweite!\n• Platziere ein Radar mitten in dein zentrales Turm-Cluster, um die Feuerkraft zu multiplizieren!",
 	},
 	7: {
 		"id": "airstrike",
 		"title": "NEUE SPEZIALWAFFE: ARTILLERIE-LUFTSCHLAG",
 		"subtitle": "Verfügbar ab Mission 7  •  Hotkey [E]",
-		"body": "Schwere Bomber stehen auf Abruf bereit!\n\n• Zielbereich markieren → ein Bomber überfliegt die Zone und legt 5 schwere Bomben ab.\n• Zerstört dichte Panzerkolonnen UND sprengt gleichzeitig ganze Baum- und Ruinenfelder frei!",
+		"body": "Schwere Bomber stehen auf Abruf bereit!\n\n• Zielbereich markieren → ein Bomber überfliegt die Zone und legt 5 schwere Bomben ab.\n• Zerstört dichte Panzerkolonnen UND sprengt gleichzeitig ganze Kristall- und Relais-Felder frei!",
 	},
 }
 
@@ -196,7 +196,7 @@ const TOWERS: Dictionary = {
 		"short_name": "Kanone",
 		"hotkey": "2",
 		"role": "Flächenschaden, Panzer & Hindernisse",
-		"hangar_desc": "Schwere Artillerie-Kanonen verursachen hohen Explosiv-Flächenschaden. Ideal gegen Fahrzeugkolonnen, mittlere Panzer und zum Freisprengen von Bäumen & Felsen (+55 %).",
+		"hangar_desc": "Schwere Artillerie-Kanonen verursachen hohen Explosiv-Flächenschaden. Ideal gegen Fahrzeugkolonnen, mittlere Panzer und zum Freisprengen von Energiekristallen & Panzersperren (+55 %).",
 		"damage_type": "explosive",
 		"accent": Color(0.88, 0.54, 0.26),
 		"levels": [
@@ -383,31 +383,31 @@ const ENEMIES: Dictionary = {
 const OBSTACLES: Dictionary = {
 	"trees": {
 		"id": "trees",
-		"name": "Baumgruppe",
+		"name": "Energiekristalle",
 		"hp": 72.0,
 		"reward": 5,
 	},
 	"crates": {
 		"id": "crates",
-		"name": "Munitionskisten",
+		"name": "Energiezellen",
 		"hp": 65.0,
 		"reward": 28,
 	},
 	"sandbags": {
 		"id": "sandbags",
-		"name": "Sandsackstellung",
+		"name": "Schild-Barrikade",
 		"hp": 115.0,
 		"reward": 10,
 	},
 	"rock": {
 		"id": "rock",
-		"name": "Felsbrocken",
+		"name": "Plasma-Panzersperre",
 		"hp": 145.0,
 		"reward": 8,
 	},
 	"house": {
 		"id": "house",
-		"name": "Ruine",
+		"name": "Relais-Wrack",
 		"hp": 215.0,
 		"reward": 32,
 	},

@@ -189,7 +189,10 @@ func _start_level(level_id: int, difficulty: String) -> void:
 
 	_wave_manager.setup(_level["waves"])
 	_recompute_radar_buffs()
-	_hud.set_status_message("Baue deine Startverteidigung (Klick auf freies Feld → Radial-Menü) und drücke [N] oder das grüne Start-Symbol am Pfad!")
+	_hud.set_status_message(Loc.pick(
+		"Baue deine Startverteidigung (Klick auf freies Feld → Radial-Menü) und drücke [N] oder das Start-Symbol am Pfad!",
+		"Build your starting defense (click open tile → Radial Menu) and press [N] or click the Launch Badge!"
+	))
 
 	# Mission 1 Interactive Tutorial OR New-Weapon Briefing Modal (Missions 2-7)
 	if level_id == 1 and not SaveManager.is_tutorial_done():
@@ -355,6 +358,11 @@ func _unhandled_input(event: InputEvent) -> void:
 				_hud.close_manual()
 				get_viewport().set_input_as_handled()
 			return
+		if _hud.is_settings_open():
+			if key_event.keycode == KEY_ESCAPE:
+				_hud.close_settings()
+				get_viewport().set_input_as_handled()
+			return
 
 		match key_event.keycode:
 			KEY_H:
@@ -396,7 +404,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mb_event: InputEventMouseButton = event
 		if not mb_event.pressed:
 			return
-		if _hud.is_manual_open() or _tutorial.is_intro_open() or _game_over:
+		if _hud.is_manual_open() or _hud.is_settings_open() or _tutorial.is_intro_open() or _game_over:
 			return
 		var mouse_pos: Vector2 = mb_event.position
 		if not FIELD_RECT.has_point(mouse_pos):
@@ -430,7 +438,10 @@ func _handle_field_click(g_pos: Vector2i, local_pos: Vector2) -> void:
 			_sync_hud()
 		else:
 			AudioManager.play_sfx("ui_click", 0.5, -0.2)
-			_hud.set_status_message("Panzermine kann nur auf einer Straßen-Kachel platziert werden!")
+			_hud.set_status_message(Loc.pick(
+				"Panzermine kann nur auf einer Straßen-Kachel platziert werden!",
+				"Anti-tank mines can only be deployed on road tiles!"
+			))
 		return
 
 	# 2. Hotkey/Sidebar Tower placement mode
@@ -447,9 +458,15 @@ func _handle_field_click(g_pos: Vector2i, local_pos: Vector2) -> void:
 		else:
 			AudioManager.play_sfx("ui_click", 0.5, -0.2)
 			if _obstacles_by_grid.has(g_pos):
-				_hud.set_status_message("Feld blockiert! Brich den Baumodus ab und klicke das Hindernis an, um es zu zerstören.")
+				_hud.set_status_message(Loc.pick(
+					"Feld blockiert! Brich den Baumodus ab und klicke das Hindernis an, um es zu zerstören.",
+					"Tile blocked! Cancel build mode and click the obstacle to blast it away."
+				))
 			else:
-				_hud.set_status_message("Hier kann kein Turm gebaut werden (Straße, belegt oder zu wenig Geld).")
+				_hud.set_status_message(Loc.pick(
+					"Hier kann kein Turm gebaut werden (Straße, belegt oder zu wenig Geld).",
+					"Cannot build a turret here (road, occupied, or insufficient funds)."
+				))
 		return
 
 	# 3. Click active on-map Spawn Wave Badge -> start/call next wave!
@@ -631,7 +648,7 @@ func _trigger_ability(ab_id: String, g_pos: Vector2i, local_pos: Vector2) -> voi
 			_mines_node.add_child(mine)
 			_mines.append(mine)
 			AudioManager.play_sfx("mine_place", 0.85, 0.04)
-			_effects.spawn_floating_text(mine.position + Vector2(0, -14), "MINE SCHARF", Color(0.95, 0.55, 0.28))
+			_effects.spawn_floating_text(mine.position + Vector2(0, -14), Loc.pick("MINE SCHARF", "MINE ARMED"), Color(0.95, 0.55, 0.28))
 
 		"teleport":
 			var radius := float(cfg["radius"])
@@ -647,7 +664,7 @@ func _trigger_ability(ab_id: String, g_pos: Vector2i, local_pos: Vector2) -> voi
 					warped += 1
 			AudioManager.play_sfx("teleport", 0.9, 0.03)
 			_effects.spawn_ring(local_pos, radius, Color(0.38, 0.82, 0.98, 0.95), 0.48, 3.5)
-			var msg: String = "TELEPORT (%d)!" % warped if warped > 0 else "KEIN ZIEL"
+			var msg: String = "TELEPORT (%d)!" % warped if warped > 0 else Loc.pick("KEIN ZIEL", "NO TARGET")
 			_effects.spawn_floating_text(local_pos, msg, Color(0.45, 0.88, 1.0))
 
 		"airstrike":
@@ -656,7 +673,7 @@ func _trigger_ability(ab_id: String, g_pos: Vector2i, local_pos: Vector2) -> voi
 			var bombs := int(cfg["bombs"])
 			_effects.spawn_airstrike(local_pos, radius, dmg, bombs)
 			_effects.spawn_ring(local_pos, radius, Color(0.95, 0.42, 0.22, 0.85), 0.8, 2.5)
-			_effects.spawn_floating_text(local_pos, "LUFTSCHLAG!", Color(1.0, 0.72, 0.28))
+			_effects.spawn_floating_text(local_pos, Loc.pick("LUFTSCHLAG!", "AIRSTRIKE!"), Color(1.0, 0.72, 0.28))
 
 
 # --- Combat Callbacks ---
@@ -863,7 +880,7 @@ func _on_enemy_reached_bunker(enemy_node: Node2D) -> void:
 	_battlefield.trigger_bunker_hit(_bunker_hp)
 	AudioManager.play_sfx("bunker_hit", 0.92, 0.04)
 	_effects.spawn_explosion(enemy.position, 36.0, false)
-	_effects.spawn_floating_text(enemy.position + Vector2(0, -14), "-%d BUNKER!" % dmg, Color(0.98, 0.28, 0.22))
+	_effects.spawn_floating_text(enemy.position + Vector2(0, -14), Loc.pick("-%d KERN!", "-%d CORE!") % dmg, Color(0.98, 0.28, 0.22))
 	_on_camera_shake(7.5, 0.28)
 	enemy.queue_free()
 	if _bunker_hp <= 0 and not _game_over:
@@ -888,7 +905,7 @@ func _on_obstacle_destroyed(obs_node: Node2D) -> void:
 	_effects.add_crater(obs.position, 22.0, "rubble", 6.5)
 	_effects.spawn_debris(obs.position, 14, obs.get_debris_color())
 	_effects.spawn_explosion(obs.position, 34.0, false)
-	_effects.spawn_floating_text(obs.position + Vector2(0, -12), "GERÄUMT +$%d" % obs.reward, Color(0.55, 0.94, 0.48))
+	_effects.spawn_floating_text(obs.position + Vector2(0, -12), Loc.pick("GERÄUMT +$%d", "CLEARED +$%d") % obs.reward, Color(0.55, 0.94, 0.48))
 	obs.queue_free()
 	_tutorial.advance_tutorial_if_step(2)
 	_sync_hud()
@@ -896,7 +913,7 @@ func _on_obstacle_destroyed(obs_node: Node2D) -> void:
 
 func _on_wave_started(wave_idx: int, total_waves: int) -> void:
 	_tutorial.advance_tutorial_if_step(1)
-	_hud.set_status_message("Welle %d / %d gestartet! Halte die Stellung." % [wave_idx, total_waves])
+	_hud.set_status_message(Loc.pick("Welle %d / %d gestartet! Halte die Stellung.", "Wave %d / %d launched! Hold the line.") % [wave_idx, total_waves])
 	_sync_hud()
 
 
@@ -917,12 +934,16 @@ func _trigger_victory() -> void:
 		stars = 2
 	var earned_research: int = SaveManager.record_victory(int(_level["id"]), GameData.selected_difficulty, stars, _kills, _obstacles_cleared)
 	AudioManager.play_sfx("victory", 0.9, 0.0)
-	var stats: String = "Mission %02d: %s (%s)\n\nHangar-Forschungsprämie:  +$%d   (Konto: $%d)\n\nBunker-HP: %d / %d\nVernichtete Feinde: %d  •  Geräumte Hindernisse: %d" % [
-		int(_level["id"]), str(_level["name"]), str(_diff_cfg["name"]),
+	var lid := int(_level["id"])
+	var stats: String = Loc.pick(
+		"Mission %02d: %s (%s)\n\nDefense-Research-Prämie:  +$%d   (Konto: $%d)\n\nKern-HP: %d / %d\nVernichtete Feinde: %d  •  Geräumte Hindernisse: %d",
+		"Mission %02d: %s (%s)\n\nDefense Research Reward:  +$%d   (Funds: $%d)\n\nCore HP: %d / %d\nEnemies Destroyed: %d  •  Obstacles Cleared: %d"
+	) % [
+		lid, Loc.level_name(lid), Loc.diff_name(GameData.selected_difficulty),
 		earned_research, SaveManager.get_research_dollars(),
 		_bunker_hp, _bunker_max_hp, _kills, _obstacles_cleared
 	]
-	_hud.show_result(true, stars, stats, int(_level["id"]) < LevelData.get_level_count())
+	_hud.show_result(true, stars, stats, lid < LevelData.get_level_count())
 	_sync_hud()
 
 
@@ -930,8 +951,12 @@ func _trigger_defeat() -> void:
 	_game_over = true
 	_cancel_modes()
 	AudioManager.play_sfx("defeat", 0.9, 0.0)
-	var stats: String = "Operation %02d: %s (%s)\n\nErreichte Welle: %d / %d\nVernichtete Feinde: %d\nGeräumte Hindernisse: %d\n\nTipp: Upgrade Kerntürme auf Stufe 3–4, räume zentrale Hindernisse frei & kombiniere Radar + PaK!" % [
-		int(_level["id"]), str(_level["name"]), str(_diff_cfg["name"]),
+	var lid := int(_level["id"])
+	var stats: String = Loc.pick(
+		"Operation %02d: %s (%s)\n\nErreichte Welle: %d / %d\nVernichtete Feinde: %d\nGeräumte Hindernisse: %d\n\nTipp: Nutze Defense Research, räume zentrale Hindernisse frei & kombiniere Kryo + PaK + Radar!",
+		"Operation %02d: %s (%s)\n\nWave Reached: %d / %d\nEnemies Destroyed: %d\nObstacles Cleared: %d\n\nTip: Upgrade in Defense Research, clear central obstacles & combine Cryo + Sniper + Radar!"
+	) % [
+		lid, Loc.level_name(lid), Loc.diff_name(GameData.selected_difficulty),
 		_wave_manager.current_wave, _wave_manager.get_total_waves(), _kills, _obstacles_cleared
 	]
 	_hud.show_result(false, 0, stats, false)
@@ -949,7 +974,7 @@ func _select_build_tower(t_id: String) -> void:
 	var cost := int(GameData.TOWERS[t_id]["levels"][0]["cost"])
 	if _gold < cost:
 		AudioManager.play_sfx("ui_click", 0.5, -0.2)
-		_hud.set_status_message("Nicht genug Budget ($%d benötigt)!" % cost)
+		_hud.set_status_message(Loc.pick("Nicht genug Budget ($%d benötigt)!", "Insufficient funds ($%d required)!") % cost)
 		return
 	AudioManager.play_sfx("ui_click", 0.7, 0.0)
 	if _build_tower_id == t_id:
@@ -1002,7 +1027,7 @@ func _toggle_obstacle_target(obs: ObstacleScript) -> void:
 		obs.set_targeted(false)
 		_targeted_obstacle = null
 		AudioManager.play_sfx("ui_click", 0.65, -0.05)
-		_hud.set_status_message("Zielmarkierung von %s aufgehoben." % obs.display_name)
+		_hud.set_status_message(Loc.pick("Zielmarkierung von %s aufgehoben.", "Target lock removed from %s.") % Loc.obstacle_name(obs.obstacle_type))
 	else:
 		if is_instance_valid(_targeted_obstacle):
 			_targeted_obstacle.set_targeted(false)
@@ -1018,10 +1043,10 @@ func _toggle_obstacle_target(obs: ObstacleScript) -> void:
 			if t != null and t.position.distance_to(obs.position) <= t.get_range() + 24.0:
 				in_range_cnt += 1
 		if in_range_cnt == 0:
-			_effects.spawn_floating_text(obs.position + Vector2(0, -18), "KEIN TURM IN REICHWEITE", Color(0.98, 0.65, 0.30))
-			_hud.set_status_message("%s markiert – baue einen Turm in Reichweite, damit das Feuer eröffnet wird!" % obs.display_name)
+			_effects.spawn_floating_text(obs.position + Vector2(0, -18), Loc.pick("KEIN TURM IN REICHWEITE", "NO TURRET IN RANGE"), Color(0.98, 0.65, 0.30))
+			_hud.set_status_message(Loc.pick("%s markiert – baue einen Turm in Reichweite, damit das Feuer eröffnet wird!", "%s locked – build a turret in range to open fire!") % Loc.obstacle_name(obs.obstacle_type))
 		else:
-			_hud.set_status_message("%s als Ziel markiert! %d Turm/Türme eröffnen das Feuer." % [obs.display_name, in_range_cnt])
+			_hud.set_status_message(Loc.pick("%s als Ziel markiert! %d Turm/Türme eröffnen das Feuer.", "%s locked as target! %d turret(s) opening fire.") % [Loc.obstacle_name(obs.obstacle_type), in_range_cnt])
 		_tutorial.advance_tutorial_if_step(2)
 
 
@@ -1062,7 +1087,7 @@ func _upgrade_selected_tower() -> void:
 	_recompute_radar_buffs()
 	AudioManager.play_sfx("upgrade", 0.85, 0.04)
 	_effects.spawn_ring(_selected_tower.position, 46.0, Color(0.45, 0.94, 0.45, 0.92), 0.34, 2.6)
-	_effects.spawn_floating_text(_selected_tower.position + Vector2(0, -16), "STUFE %d" % _selected_tower.level, Color(0.55, 0.96, 0.52))
+	_effects.spawn_floating_text(_selected_tower.position + Vector2(0, -16), Loc.pick("STUFE %d", "TIER %d") % _selected_tower.level, Color(0.55, 0.96, 0.52))
 	_tutorial.advance_tutorial_if_step(3)
 	_sync_hud()
 
@@ -1098,7 +1123,7 @@ func _call_early_wave() -> void:
 	var bonus: int = _wave_manager.call_next_wave_early()
 	if bonus > 0:
 		_gold += bonus
-		_effects.spawn_floating_text(Vector2(512, 48), "FRÜH-BONUS +$%d" % bonus, Color(0.52, 0.95, 0.48))
+		_effects.spawn_floating_text(Vector2(512, 48), Loc.pick("FRÜH-BONUS +$%d", "EARLY BONUS +$%d") % bonus, Color(0.52, 0.95, 0.48))
 	if _paused:
 		_paused = false
 	_sync_hud()

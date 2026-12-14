@@ -66,8 +66,8 @@ func _build_all_levels() -> void:
 		# LEVEL 1: Vorposten Nord (Tutorial mission: MG T1-2 + Cannon T1, dense woods!)
 		{
 			"id": 1,
-			"name": "Vorposten Nord",
-			"briefing": "Start-Mission: Nur MG (St.1–2) & Kanone (St.1) verfügbar. Schieße Bäume frei für neue Bauplätze!",
+			"name": "Außenposten Alpha-1",
+			"briefing": "Start-Operation: MG (St.1–2) & Kanone (St.1) online. Spreng Energiekristalle frei für neue Bauplätze!",
 			"theme": "mud",
 			"start_gold": 140,
 			"hp_scale": 0.92,
@@ -95,8 +95,8 @@ func _build_all_levels() -> void:
 		# LEVEL 2: Flussübergang (Deep U-bend + tight AoE choke)
 		{
 			"id": 2,
-			"name": "Flussübergang",
-			"briefing": "Enge Kurven schreien nach Artillerie-Kanone + Stör-Radar. Upgrade deine Kerntürme früh!",
+			"name": "Sektor-Brücke Beta",
+			"briefing": "Enge Transit-Kurven fordern Artillerie-Kanone + Panzerminen. Werte deine Kerntürme früh auf!",
 			"theme": "mud",
 			"start_gold": 165,
 			"hp_scale": 1.05,
@@ -125,8 +125,8 @@ func _build_all_levels() -> void:
 		# LEVEL 3: Eisenbahnknoten (Double serpentine)
 		{
 			"id": 3,
-			"name": "Eisenbahnknoten",
-			"briefing": "Gepanzerte Kolonnen durchbrechen MGs mühelos. Setze PaK und Artillerie gezielt an den Kehren ein!",
+			"name": "Orbital-Knoten 03",
+			"briefing": "Gepanzerte Verbände durchbrechen MGs mühelos. Setze PaK-Sniper und Kanonen an den Kehren ein!",
 			"theme": "industrial",
 			"start_gold": 185,
 			"hp_scale": 1.18,
@@ -155,8 +155,8 @@ func _build_all_levels() -> void:
 		# LEVEL 4: Nebel-Schlucht (Spiral canyon heavily obstructed)
 		{
 			"id": 4,
-			"name": "Nebel-Schlucht",
-			"briefing": "Die besten inneren Bauplätze sind versperrt. Räume frühzeitig Ruinen und Felsen frei!",
+			"name": "Kryo-Schlucht",
+			"briefing": "Die besten inneren Deck-Slots sind blockiert. Räume frühzeitig Relais-Wracks & Plasma-Sperren frei!",
 			"theme": "winter",
 			"start_gold": 200,
 			"hp_scale": 1.32,
@@ -187,8 +187,8 @@ func _build_all_levels() -> void:
 		# LEVEL 5: Stahlbrücke (Central fortified loop)
 		{
 			"id": 5,
-			"name": "Stahlbrücke",
-			"briefing": "Schwere Panzer greifen die zentrale Brücke an. Stör-Radar + PaK ist hier Pflicht!",
+			"name": "Titan-Viadukt",
+			"briefing": "Schwere Panzer stürmen die zentrale Titan-Passage. Kryo-Slow + PaK & Chrono-Teleport sichern das Deck!",
 			"theme": "concrete",
 			"start_gold": 220,
 			"hp_scale": 1.46,
@@ -219,8 +219,8 @@ func _build_all_levels() -> void:
 		# LEVEL 6: Zangenangriff (2 Paths converging on eastern bunker)
 		{
 			"id": 6,
-			"name": "Zangenangriff",
-			"briefing": "Erster Zweifronten-Angriff! Decke den Knotenpunkt im Osten mit überlappender Feuerkraft ab.",
+			"name": "Zangen-Sektor 06",
+			"briefing": "Erster Zweifronten-Vorstoß! Vernetze den Ost-Knoten mit einem Taktik-Radar für maximale Feuerkraft.",
 			"theme": "mud",
 			"start_gold": 260,
 			"hp_scale": 1.42,
@@ -253,8 +253,8 @@ func _build_all_levels() -> void:
 		# LEVEL 7: Ruinenstadt (Dense urban ruins + winding streets)
 		{
 			"id": 7,
-			"name": "Ruinenstadt",
-			"briefing": "Zerbombte Häuserzüge versperren fast jedes Feld. Spreng dir Schneisen frei und kassiere Räum-Boni!",
+			"name": "Relais-Trümmerzone",
+			"briefing": "Zerstörte Relais-Bunker und Kristallfelder versperren das Deck. Nutze Luftschläge zum Freisprengen!",
 			"theme": "ruins",
 			"start_gold": 270,
 			"hp_scale": 1.68,
@@ -287,8 +287,8 @@ func _build_all_levels() -> void:
 		# LEVEL 8: Doppel-Durchbruch (Twin crossing lanes)
 		{
 			"id": 8,
-			"name": "Doppel-Durchbruch",
-			"briefing": "Zwei Konvois kreuzen sich im Zentrum. Räume die Mittel-Insel frei für maximale Kontrolle!",
+			"name": "Vektor-Durchbruch",
+			"briefing": "Zwei feindliche Konvois kreuzen sich im Zentrum. Räume die Mittel-Plattform für volle Sektorkontrolle!",
 			"theme": "concrete",
 			"start_gold": 295,
 			"hp_scale": 1.62,
@@ -321,8 +321,8 @@ func _build_all_levels() -> void:
 		# LEVEL 9: Panzerkeil (Fast armored thrust + first Boss Goliath!)
 		{
 			"id": 9,
-			"name": "Panzerkeil",
-			"briefing": "Lange Geraden begünstigen PaK-Geschütze. Am Ende rollt der erste Superpanzer Goliath an!",
+			"name": "Panzerkeil Kryo-9",
+			"briefing": "Lange Schusskorridore begünstigen PaK-Geschütze. Am Ende rückt der erste Superpanzer Goliath an!",
 			"theme": "winter",
 			"start_gold": 310,
 			"hp_scale": 1.88,
@@ -355,8 +355,8 @@ func _build_all_levels() -> void:
 		# LEVEL 10: Kessel-Verteidigung (2 opposite flanks into central bunker)
 		{
 			"id": 10,
-			"name": "Kessel-Verteidigung",
-			"briefing": "Eingekesselt! Verteidige den Zentralbunker gegen Zangenangriffe aus West und Ost.",
+			"name": "Kessel-Perimeter",
+			"briefing": "Eingekesselt! Schütze den zentralen Kommandokern gegen Zangenangriffe aus West und Ost.",
 			"theme": "ruins",
 			"start_gold": 340,
 			"hp_scale": 1.82,
@@ -390,8 +390,8 @@ func _build_all_levels() -> void:
 		# LEVEL 11: Todeskreuzung (X-crossing twin routes from North & South)
 		{
 			"id": 11,
-			"name": "Todeskreuzung",
-			"briefing": "Beide Routen schneiden sich an der Hauptkreuzung. Halte das Zentrum mit Radar & Artillerie!",
+			"name": "Plasma-Kreuzung",
+			"briefing": "Beide Transit-Routen kreuzen sich im Kernsektor. Halte das Zentrum mit Taktik-Radar & Artillerie!",
 			"theme": "mud",
 			"start_gold": 360,
 			"hp_scale": 2.02,
@@ -426,8 +426,8 @@ func _build_all_levels() -> void:
 		# LEVEL 12: Industrie-Sektor (Dual winding factory lanes)
 		{
 			"id": 12,
-			"name": "Industrie-Sektor",
-			"briefing": "Fabrikhallen und Munitionslager prägen das Gelände. Räume strategische Ecken frei!",
+			"name": "Reaktor-Sektor 12",
+			"briefing": "Reaktor-Trümmer und Energiezellen prägen das Deck. Räume Schlüsselpositionen für +Credits frei!",
 			"theme": "industrial",
 			"start_gold": 385,
 			"hp_scale": 2.20,
@@ -462,8 +462,8 @@ func _build_all_levels() -> void:
 		# LEVEL 13: Drei-Fronten-Sturm (3 entry points -> eastern bunker, fair Wave 1 ramp!)
 		{
 			"id": 13,
-			"name": "Drei-Fronten-Sturm",
-			"briefing": "Angriff aus Nord, West und Süd! Sammle Feuerkraft rund um den östlichen Trichter.",
+			"name": "Tri-Fronten-Sturm",
+			"briefing": "Großangriff aus Nord, West und Süd! Bündle deine Feuerkraft rund um den östlichen Verteidigungstrichter.",
 			"theme": "winter",
 			"start_gold": 430,
 			"hp_scale": 2.15,
@@ -500,8 +500,8 @@ func _build_all_levels() -> void:
 		# LEVEL 14: Eiserne Zitadelle (3 paths into central fortress bunker, fair Wave 1!)
 		{
 			"id": 14,
-			"name": "Eiserne Zitadelle",
-			"briefing": "Die Festung im Zentrum steht unter Dauerbeschuss. Teleport & Luftschlag retten Leben!",
+			"name": "Orbital-Zitadelle",
+			"briefing": "Der Kommandokern im Zentrum steht unter Dauerbeschuss. Chrono-Teleport & Luftschlag entscheiden!",
 			"theme": "concrete",
 			"start_gold": 465,
 			"hp_scale": 2.40,
@@ -539,8 +539,8 @@ func _build_all_levels() -> void:
 		# LEVEL 15: Operation Endspiel (Final 3-lane fortress assault, 15 waves!)
 		{
 			"id": 15,
-			"name": "Operation Endspiel",
-			"briefing": "Die Entscheidungsschlacht! Alle feindlichen Divisionen stürmen deinen Hauptbunker.",
+			"name": "Operation Omega",
+			"briefing": "Finale Entscheidungsschlacht! Alle feindlichen Divisionen stürmen deinen Orbital-Kommandokern.",
 			"theme": "ruins",
 			"start_gold": 510,
 			"hp_scale": 2.75,

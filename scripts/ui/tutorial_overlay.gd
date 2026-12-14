@@ -15,32 +15,59 @@ const TUTORIAL_STEPS: Array = [
 		"body": "Perfekt! Klicke jetzt auf das grüne Start-Symbol direkt am Straßeneingang (oder drücke [N]), um die erste Welle zu starten.",
 	},
 	{
-		"title": "TUTORIAL 3/5 – BÄUME FREISCHIESSEN!",
-		"body": "Fast die gesamte Karte ist voller Bäume und Felsen! Klicke direkt auf einen BAUM neben deinem Turm, um ihn mit dem roten Fadenkreuz zu markieren – dein Turm schießt ihn weg und schafft neuen Bauplatz!",
+		"title": "TUTORIAL 3/5 – KRISTALLE & SPERREN FREISCHIESSEN!",
+		"body": "Fast der gesamte Sektor ist von Energiekristallen & Plasma-Panzersperren blockiert! Klicke direkt auf ein HINDERNIS neben deinem Turm, um es mit dem roten Ziel-Lock zu markieren – dein Turm sprengt es weg und schafft neuen Bauplatz!",
 	},
 	{
 		"title": "TUTORIAL 4/5 – AUSBAU & KANONE",
-		"body": "Stark! Sobald Bäume weggeschossen sind, kannst du dort eine KANONE ($85, stark gegen Panzer & Hindernisse) bauen – oder deinen MG-Turm anklicken und auf Stufe 2 aufwerten!",
+		"body": "Stark! Sobald Kristalle weggesprengt sind, kannst du dort eine KANONE ($85, stark gegen Panzer & Hindernisse) bauen – oder deinen MG-Turm anklicken und auf Stufe 2 aufwerten!",
 	},
 	{
-		"title": "TUTORIAL 5/5 – HANGAR-FORSCHUNG",
-		"body": "Für Siege erhältst du Forschungs-Dollars ($). Investiere sie zwischen den Missionen im HANGAR in Stufe 3, Schaden, Reichweite & Feuerrate – in späteren Missionen schaltest du zudem 3 weitere Türme & 3 Spezialwaffen frei!",
+		"title": "TUTORIAL 5/5 – DEFENSE RESEARCH",
+		"body": "Für Siege erhältst du Forschungs-Dollars ($). Investiere sie zwischen den Missionen in DEFENSE RESEARCH in Stufe 3, Schaden, Reichweite & Feuerrate – in späteren Missionen schaltest du zudem 3 weitere Türme & 3 Spezialwaffen frei!",
+	},
+]
+
+const TUTORIAL_STEPS_EN: Array = [
+	{
+		"title": "TUTORIAL 1/5 – BUILD YOUR FIRST TURRET",
+		"body": "Welcome, Commander! Click an open deck tile next to the road and choose the MG TURRET ($50) in the Radial Menu (or press [1]).",
+	},
+	{
+		"title": "TUTORIAL 2/5 – LAUNCH THE ASSAULT",
+		"body": "Perfect! Now click the glowing Launch Badge right at the road entrance (or press [N]) to start Wave 1.",
+	},
+	{
+		"title": "TUTORIAL 3/5 – BLAST CRYSTALS & BARRIERS!",
+		"body": "Almost the whole sector is blocked by Energy Crystals & Plasma Barriers! Click any OBSTACLE next to your turret to lock onto it – your turret blasts it away to open a new build slot!",
+	},
+	{
+		"title": "TUTORIAL 4/5 – UPGRADE & CANNON",
+		"body": "Nice! Once crystals are cleared, build a CANNON ($85, strong vs. armor & obstacles) there – or click your MG turret to upgrade it to Tier 2!",
+	},
+	{
+		"title": "TUTORIAL 5/5 – DEFENSE RESEARCH",
+		"body": "Victories earn Research Dollars ($). Spend them between missions in DEFENSE RESEARCH on Tier 3, Damage, Range & Fire Rate – later missions also unlock 3 more turrets & 3 special weapons!",
 	},
 ]
 
 var tutorial_active: bool = false
 var tutorial_step: int = 0
+var _active_intro_mission: int = -1
 
 var _tut_panel: PanelContainer
 var _tut_title: Label
 var _tut_body: Label
 var _tut_next_btn: Button
+var _tut_skip_btn: Button
 
 var _intro_panel: PanelContainer
+var _intro_tag_lbl: Label
 var _intro_icon: WeaponIconScript
 var _intro_title: Label
 var _intro_sub: Label
 var _intro_body: Label
+var _intro_ok_btn: Button
 
 
 func _ready() -> void:
@@ -48,6 +75,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_tutorial_banner()
 	_build_weapon_intro_modal()
+	Loc.language_changed.connect(_on_language_changed)
 
 
 func _build_tutorial_banner() -> void:
@@ -56,9 +84,9 @@ func _build_tutorial_banner() -> void:
 	_tut_panel.position = Vector2(24, 588)
 	_tut_panel.size = Vector2(976, 98)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.11, 0.14, 0.11, 0.95)
-	sb.border_color = Color(0.56, 0.88, 0.36)
-	sb.set_border_width_all(3)
+	sb.bg_color = Color(0.06, 0.10, 0.12, 0.96)
+	sb.border_color = Color(0.22, 0.86, 0.96)
+	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(6)
 	sb.content_margin_left = 14
 	sb.content_margin_right = 14
@@ -79,7 +107,7 @@ func _build_tutorial_banner() -> void:
 
 	_tut_title = Label.new()
 	_tut_title.add_theme_font_size_override("font_size", 15)
-	_tut_title.add_theme_color_override("font_color", Color(0.62, 0.94, 0.44))
+	_tut_title.add_theme_color_override("font_color", Color(0.26, 0.90, 0.98))
 	vbox.add_child(_tut_title)
 
 	_tut_body = Label.new()
@@ -100,28 +128,31 @@ func _build_tutorial_banner() -> void:
 	_tut_next_btn.pressed.connect(_on_tutorial_ack)
 	btns.add_child(_tut_next_btn)
 
-	var skip_btn := Button.new()
-	skip_btn.text = "Überspringen"
-	skip_btn.custom_minimum_size = Vector2(138, 28)
-	skip_btn.add_theme_font_size_override("font_size", 11)
-	UITheme.style_button(skip_btn)
-	skip_btn.pressed.connect(finish_tutorial)
-	btns.add_child(skip_btn)
+	_tut_skip_btn = Button.new()
+	_tut_skip_btn.text = "Überspringen"
+	_tut_skip_btn.custom_minimum_size = Vector2(138, 28)
+	_tut_skip_btn.add_theme_font_size_override("font_size", 11)
+	UITheme.style_button(_tut_skip_btn)
+	_tut_skip_btn.pressed.connect(finish_tutorial)
+	btns.add_child(_tut_skip_btn)
 
 
 func _build_weapon_intro_modal() -> void:
 	_intro_panel = PanelContainer.new()
-	_intro_panel.position = Vector2(212, 165)
-	_intro_panel.size = Vector2(600, 345)
+	_intro_panel.position = Vector2(202, 160)
+	_intro_panel.size = Vector2(620, 355)
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.89, 0.88, 0.82, 0.99)
-	sb.border_color = Color(0.22, 0.24, 0.22)
-	sb.set_border_width_all(6)
-	sb.set_corner_radius_all(8)
+	sb.bg_color = Color(0.06, 0.10, 0.12, 0.98)
+	sb.border_color = Color(0.22, 0.86, 0.96)
+	sb.set_border_width_all(3)
+	sb.corner_radius_top_left = 10
+	sb.corner_radius_top_right = 4
+	sb.corner_radius_bottom_right = 10
+	sb.corner_radius_bottom_left = 4
 	sb.content_margin_left = 24
 	sb.content_margin_right = 24
-	sb.content_margin_top = 20
-	sb.content_margin_bottom = 20
+	sb.content_margin_top = 18
+	sb.content_margin_bottom = 18
 	_intro_panel.add_theme_stylebox_override("panel", sb)
 	_intro_panel.visible = false
 	add_child(_intro_panel)
@@ -129,6 +160,12 @@ func _build_weapon_intro_modal() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	_intro_panel.add_child(v)
+
+	_intro_tag_lbl = Label.new()
+	_intro_tag_lbl.text = "// DEFENSE RESEARCH • NEUE WAFFENFREIGABE"
+	_intro_tag_lbl.add_theme_font_size_override("font_size", 10)
+	_intro_tag_lbl.add_theme_color_override("font_color", Color(0.22, 0.86, 0.96))
+	v.add_child(_intro_tag_lbl)
 
 	var head_row := HBoxContainer.new()
 	head_row.add_theme_constant_override("separation", 14)
@@ -149,14 +186,14 @@ func _build_weapon_intro_modal() -> void:
 	_intro_title = Label.new()
 	_intro_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_intro_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_intro_title.add_theme_font_size_override("font_size", 20)
-	_intro_title.add_theme_color_override("font_color", Color(0.12, 0.14, 0.12))
+	_intro_title.add_theme_font_size_override("font_size", 19)
+	_intro_title.add_theme_color_override("font_color", Color(0.90, 0.96, 0.98))
 	head_col.add_child(_intro_title)
 
 	_intro_sub = Label.new()
 	_intro_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_intro_sub.add_theme_font_size_override("font_size", 14)
-	_intro_sub.add_theme_color_override("font_color", Color(0.18, 0.42, 0.14))
+	_intro_sub.add_theme_font_size_override("font_size", 13)
+	_intro_sub.add_theme_color_override("font_color", Color(0.96, 0.74, 0.22))
 	head_col.add_child(_intro_sub)
 
 	v.add_child(HSeparator.new())
@@ -165,16 +202,16 @@ func _build_weapon_intro_modal() -> void:
 	_intro_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_intro_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_intro_body.add_theme_font_size_override("font_size", 14)
-	_intro_body.add_theme_color_override("font_color", Color(0.18, 0.19, 0.17))
+	_intro_body.add_theme_color_override("font_color", Color(0.80, 0.89, 0.92))
 	v.add_child(_intro_body)
 
-	var ok_btn := Button.new()
-	ok_btn.text = "VERSTANDEN – EINSATZ STARTEN  ▶"
-	ok_btn.custom_minimum_size = Vector2(0, 48)
-	ok_btn.add_theme_font_size_override("font_size", 16)
-	UITheme.style_button(ok_btn, Color(0.46, 0.78, 0.36), Color(0.20, 0.32, 0.18))
-	ok_btn.pressed.connect(dismiss_intro)
-	v.add_child(ok_btn)
+	_intro_ok_btn = Button.new()
+	_intro_ok_btn.text = "⚡ VERSTANDEN – EINSATZ STARTEN  ▶"
+	_intro_ok_btn.custom_minimum_size = Vector2(0, 48)
+	_intro_ok_btn.add_theme_font_size_override("font_size", 16)
+	UITheme.style_button(_intro_ok_btn, Color(0.30, 0.94, 0.56), Color(0.09, 0.28, 0.18))
+	_intro_ok_btn.pressed.connect(dismiss_intro)
+	v.add_child(_intro_ok_btn)
 
 
 func start_mission_1_tutorial() -> void:
@@ -209,15 +246,36 @@ func _on_tutorial_ack() -> void:
 		_refresh_tutorial()
 
 
+func _on_language_changed(_new_lang: String) -> void:
+	_refresh_tutorial()
+	if _intro_panel.visible and _active_intro_mission > 0:
+		_populate_intro(_active_intro_mission)
+
+
 func _refresh_tutorial() -> void:
 	if not tutorial_active or tutorial_step >= TUTORIAL_STEPS.size():
 		_tut_panel.visible = false
 		return
-	var data: Dictionary = TUTORIAL_STEPS[tutorial_step]
+	var steps_src: Array = TUTORIAL_STEPS_EN if Loc.is_en() else TUTORIAL_STEPS
+	var data: Dictionary = steps_src[tutorial_step]
 	_tut_title.text = str(data["title"])
 	_tut_body.text = str(data["body"])
+	_tut_next_btn.text = Loc.pick("VERSTANDEN ✓", "GOT IT ✓")
+	_tut_skip_btn.text = Loc.pick("Überspringen", "Skip")
 	_tut_next_btn.visible = (tutorial_step >= 3)
 	_tut_panel.visible = true
+
+
+func _populate_intro(mission_id: int) -> void:
+	var info: Dictionary = Loc.weapon_intro(mission_id)
+	var w_id: String = str(info.get("id", "mg"))
+	var w_mode := "turret" if GameData.TOWERS.has(w_id) else "symbol"
+	_intro_tag_lbl.text = Loc.pick("// DEFENSE RESEARCH • NEUE WAFFENFREIGABE", "// DEFENSE RESEARCH • NEW WEAPON CLEARANCE")
+	_intro_ok_btn.text = Loc.pick("⚡ VERSTANDEN – EINSATZ STARTEN  ▶", "⚡ UNDERSTOOD – LAUNCH MISSION  ▶")
+	_intro_icon.configure(w_mode, w_id, 1, false, true)
+	_intro_title.text = str(info["title"])
+	_intro_sub.text = str(info["subtitle"])
+	_intro_body.text = str(info["body"])
 
 
 func show_weapon_intro(mission_id: int) -> bool:
@@ -225,13 +283,8 @@ func show_weapon_intro(mission_id: int) -> bool:
 		return false
 	if SaveManager.has_seen_intro(mission_id):
 		return false
-	var info: Dictionary = GameData.WEAPON_INTROS[mission_id]
-	var w_id: String = str(info.get("id", "mg"))
-	var w_mode := "turret" if GameData.TOWERS.has(w_id) else "symbol"
-	_intro_icon.configure(w_mode, w_id, 1, false, true)
-	_intro_title.text = str(info["title"])
-	_intro_sub.text = str(info["subtitle"])
-	_intro_body.text = str(info["body"])
+	_active_intro_mission = mission_id
+	_populate_intro(mission_id)
 	_intro_panel.visible = true
 	SaveManager.mark_intro_seen(mission_id)
 	return true

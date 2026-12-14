@@ -63,6 +63,7 @@ func _default_data() -> Dictionary:
 		"seen_intros": {},
 		"sfx_volume": 0.80,
 		"muted": false,
+		"language": "de",
 		"last_difficulty": "tactician",
 		"total_kills": 0,
 		"total_obstacles_cleared": 0,
@@ -88,6 +89,7 @@ func load_save() -> void:
 	_ensure_research_schema()
 	_sync_mission_auto_unlocks()
 	GameData.selected_difficulty = str(data.get("last_difficulty", "tactician"))
+	Loc.lang = get_language()
 
 
 func _ensure_research_schema() -> void:
@@ -405,11 +407,23 @@ func is_muted() -> bool:
 	return bool(data.get("muted", false))
 
 
+func set_language(new_lang: String) -> void:
+	data["language"] = "en" if new_lang == "en" else "de"
+	save_to_disk()
+
+
+func get_language() -> String:
+	var v: String = str(data.get("language", "de"))
+	return "en" if v == "en" else "de"
+
+
 func reset_progress() -> void:
 	var vol := get_volume()
 	var muted := is_muted()
+	var saved_lang := get_language()
 	data = _default_data()
 	data["sfx_volume"] = vol
 	data["muted"] = muted
+	data["language"] = saved_lang
 	_sync_mission_auto_unlocks()
 	save_to_disk()

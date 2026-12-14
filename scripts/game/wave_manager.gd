@@ -88,7 +88,7 @@ func get_next_wave_preview() -> Array:
 		var cfg: Dictionary = GameData.ENEMIES.get(e_id, {})
 		result.append({
 			"enemy_id": e_id,
-			"name": str(cfg.get("name", e_id)),
+			"name": Loc.enemy_name(e_id),
 			"count": int(counts[e_id]),
 		})
 	return result

@@ -6,39 +6,49 @@ const VisualAssets = preload("res://scripts/game/visual_assets.gd")
 
 const THEME_PALETTES: Dictionary = {
 	"mud": {
-		"ground_a": Color(0.26, 0.27, 0.24),
-		"ground_b": Color(0.24, 0.25, 0.22),
-		"road": Color(0.50, 0.38, 0.27),
-		"road_edge": Color(0.26, 0.19, 0.14),
-		"road_rut": Color(0.34, 0.24, 0.17),
+		"ground_a": Color(0.11, 0.14, 0.14),
+		"ground_b": Color(0.09, 0.12, 0.12),
+		"grid_col": Color(0.18, 0.42, 0.46, 0.24),
+		"road": Color(0.22, 0.25, 0.27),
+		"road_edge": Color(0.08, 0.11, 0.13),
+		"road_rut": Color(0.16, 0.19, 0.21),
+		"road_trim": Color(0.22, 0.80, 0.88, 0.42),
 	},
 	"concrete": {
-		"ground_a": Color(0.27, 0.28, 0.28),
-		"ground_b": Color(0.25, 0.26, 0.26),
-		"road": Color(0.38, 0.39, 0.38),
-		"road_edge": Color(0.18, 0.19, 0.19),
-		"road_rut": Color(0.31, 0.32, 0.31),
+		"ground_a": Color(0.13, 0.16, 0.19),
+		"ground_b": Color(0.11, 0.14, 0.17),
+		"grid_col": Color(0.24, 0.56, 0.68, 0.26),
+		"road": Color(0.25, 0.29, 0.33),
+		"road_edge": Color(0.09, 0.12, 0.15),
+		"road_rut": Color(0.19, 0.23, 0.27),
+		"road_trim": Color(0.28, 0.88, 0.96, 0.46),
 	},
 	"winter": {
-		"ground_a": Color(0.35, 0.37, 0.38),
-		"ground_b": Color(0.32, 0.34, 0.35),
-		"road": Color(0.27, 0.28, 0.27),
-		"road_edge": Color(0.17, 0.18, 0.18),
-		"road_rut": Color(0.22, 0.23, 0.22),
+		"ground_a": Color(0.15, 0.21, 0.25),
+		"ground_b": Color(0.13, 0.18, 0.22),
+		"grid_col": Color(0.36, 0.78, 0.92, 0.26),
+		"road": Color(0.22, 0.27, 0.32),
+		"road_edge": Color(0.08, 0.12, 0.16),
+		"road_rut": Color(0.16, 0.21, 0.26),
+		"road_trim": Color(0.40, 0.92, 1.00, 0.48),
 	},
 	"industrial": {
-		"ground_a": Color(0.23, 0.24, 0.24),
-		"ground_b": Color(0.21, 0.22, 0.22),
-		"road": Color(0.33, 0.32, 0.30),
-		"road_edge": Color(0.15, 0.15, 0.14),
-		"road_rut": Color(0.26, 0.25, 0.23),
+		"ground_a": Color(0.12, 0.13, 0.15),
+		"ground_b": Color(0.10, 0.11, 0.13),
+		"grid_col": Color(0.68, 0.50, 0.18, 0.22),
+		"road": Color(0.24, 0.23, 0.22),
+		"road_edge": Color(0.09, 0.09, 0.10),
+		"road_rut": Color(0.18, 0.17, 0.16),
+		"road_trim": Color(0.94, 0.68, 0.20, 0.45),
 	},
 	"ruins": {
-		"ground_a": Color(0.25, 0.24, 0.23),
-		"ground_b": Color(0.23, 0.22, 0.21),
-		"road": Color(0.35, 0.33, 0.30),
-		"road_edge": Color(0.17, 0.16, 0.15),
-		"road_rut": Color(0.28, 0.26, 0.24),
+		"ground_a": Color(0.13, 0.12, 0.14),
+		"ground_b": Color(0.11, 0.10, 0.12),
+		"grid_col": Color(0.62, 0.34, 0.24, 0.22),
+		"road": Color(0.25, 0.23, 0.24),
+		"road_edge": Color(0.09, 0.08, 0.10),
+		"road_rut": Color(0.19, 0.17, 0.18),
+		"road_trim": Color(0.92, 0.46, 0.24, 0.44),
 	},
 }
 
@@ -171,89 +181,116 @@ func _draw() -> void:
 	var pal: Dictionary = THEME_PALETTES.get(theme_key, THEME_PALETTES["mud"])
 	var ts := float(GameData.TILE_SIZE)
 
-	# 1. Base terrain checkerboard + subtle tactical grid
+	# 1. Armored planetary/orbital deck checkerboard + subtle holographic tactical grid
+	var grid_col: Color = pal["grid_col"]
 	for y in range(GameData.GRID_ROWS):
 		for x in range(GameData.GRID_COLS):
 			var rect := Rect2(x * ts, y * ts, ts, ts)
 			var col: Color = pal["ground_a"] if ((x + y) % 2 == 0) else pal["ground_b"]
 			draw_rect(rect, col)
-			draw_rect(rect, Color(0.13, 0.14, 0.13, 0.34), false, 1.0)
+			draw_rect(rect, grid_col, false, 1.0)
 
-	# Gritty terrain speckles
+	# Tactical intersection crosshairs (+) on buildable deck grid
+	var tick_col := Color(grid_col.r, grid_col.g, grid_col.b, 0.42)
+	for gy_i in range(1, GameData.GRID_ROWS):
+		for gx_i in range(1, GameData.GRID_COLS):
+			var ix := float(gx_i) * ts
+			var iy := float(gy_i) * ts
+			draw_line(Vector2(ix - 3.0, iy), Vector2(ix + 3.0, iy), tick_col, 1.0)
+			draw_line(Vector2(ix, iy - 3.0), Vector2(ix, iy + 3.0), tick_col, 1.0)
+
+	# Subtle planetary surface speckles
 	for sp_val in _ground_specks:
 		var sp: Dictionary = sp_val
 		var sp_pos: Vector2 = sp["pos"]
 		var sp_r: float = float(sp["r"])
-		var c: Color = Color(0.11, 0.11, 0.10, 0.28) if bool(sp["dark"]) else Color(0.48, 0.48, 0.45, 0.18)
+		var c: Color = Color(0.05, 0.07, 0.08, 0.34) if bool(sp["dark"]) else Color(0.32, 0.46, 0.50, 0.14)
 		draw_circle(sp_pos, sp_r, c)
 
-	# 2. Road network with beveled shoulders & tire/tank ruts
+	# 2. Armored sci-fi transit corridor network with glowing edge rails & track channels
 	for tile_val in road_tiles.keys():
 		var tile: Vector2i = tile_val
 		var r := Rect2(tile.x * ts, tile.y * ts, ts, ts)
 		draw_rect(r, pal["road_edge"])
 
+	var trim_col: Color = pal["road_trim"]
 	for tile_val in road_tiles.keys():
 		var tile: Vector2i = tile_val
 		var cx: float = float(tile.x) * ts
 		var cy: float = float(tile.y) * ts
 		var pad: float = 5.5
-		var left: float = cx + (0.0 if road_tiles.has(tile + Vector2i(-1, 0)) else pad)
-		var right: float = cx + ts - (0.0 if road_tiles.has(tile + Vector2i(1, 0)) else pad)
-		var top: float = cy + (0.0 if road_tiles.has(tile + Vector2i(0, -1)) else pad)
-		var bottom: float = cy + ts - (0.0 if road_tiles.has(tile + Vector2i(0, 1)) else pad)
+		var has_l := road_tiles.has(tile + Vector2i(-1, 0))
+		var has_r := road_tiles.has(tile + Vector2i(1, 0))
+		var has_u := road_tiles.has(tile + Vector2i(0, -1))
+		var has_d := road_tiles.has(tile + Vector2i(0, 1))
+		var left: float = cx + (0.0 if has_l else pad)
+		var right: float = cx + ts - (0.0 if has_r else pad)
+		var top: float = cy + (0.0 if has_u else pad)
+		var bottom: float = cy + ts - (0.0 if has_d else pad)
 		draw_rect(Rect2(left, top, right - left, bottom - top), pal["road"])
 
-		# Subtle road center dust & tank track ruts
+		# Subtle illuminated transit rail trim along outer road edges
+		if not has_l:
+			draw_line(Vector2(left + 1.0, top + 2.0), Vector2(left + 1.0, bottom - 2.0), trim_col, 1.6)
+		if not has_r:
+			draw_line(Vector2(right - 1.0, top + 2.0), Vector2(right - 1.0, bottom - 2.0), trim_col, 1.6)
+		if not has_u:
+			draw_line(Vector2(left + 2.0, top + 1.0), Vector2(right - 2.0, top + 1.0), trim_col, 1.6)
+		if not has_d:
+			draw_line(Vector2(left + 2.0, bottom - 1.0), Vector2(right - 2.0, bottom - 1.0), trim_col, 1.6)
+
+		# Armored track channels & center guide dash
 		var center: Vector2 = GameData.grid_to_world(tile)
-		if road_tiles.has(tile + Vector2i(1, 0)) or road_tiles.has(tile + Vector2i(-1, 0)):
+		if has_r or has_l:
 			draw_line(Vector2(left + 3, center.y - 11), Vector2(right - 3, center.y - 11), pal["road_rut"], 2.6)
 			draw_line(Vector2(left + 3, center.y + 11), Vector2(right - 3, center.y + 11), pal["road_rut"], 2.6)
-		if road_tiles.has(tile + Vector2i(0, 1)) or road_tiles.has(tile + Vector2i(0, -1)):
+			draw_line(Vector2(center.x - 8, center.y), Vector2(center.x + 8, center.y), Color(trim_col.r, trim_col.g, trim_col.b, 0.24), 1.6)
+		if has_d or has_u:
 			draw_line(Vector2(center.x - 11, top + 3), Vector2(center.x - 11, bottom - 3), pal["road_rut"], 2.6)
 			draw_line(Vector2(center.x + 11, top + 3), Vector2(center.x + 11, bottom - 3), pal["road_rut"], 2.6)
+			draw_line(Vector2(center.x, center.y - 8), Vector2(center.x, center.y + 8), Color(trim_col.r, trim_col.g, trim_col.b, 0.24), 1.6)
 
-	# Irregular soil patches, gravel and small flat stones along the road.
+	# Metallic armor plates, bolts and basalt stones along the transit road
 	var stone_shades: Array[Color] = [
-		Color(0.48, 0.44, 0.38),
-		Color(0.61, 0.56, 0.47),
-		Color(0.74, 0.68, 0.56),
-		Color(0.38, 0.30, 0.23),
-		Color(0.58, 0.41, 0.29),
+		Color(0.28, 0.32, 0.35),
+		Color(0.34, 0.38, 0.42),
+		Color(0.20, 0.24, 0.27),
+		Color(0.18, 0.21, 0.23),
+		Color(0.30, 0.34, 0.36),
 	]
 	for detail_val in _road_details:
 		var detail: Dictionary = detail_val
 		var pos: Vector2 = detail["pos"]
 		if not road_tiles.has(Vector2i(floori(pos.x / ts), floori(pos.y / ts))):
 			continue
-		var size: float = float(detail["size"])
+		var d_size: float = float(detail["size"])
 		var shade: int = int(detail["shade"])
 		var angle: float = float(detail["angle"])
 		var kind: int = int(detail["kind"])
 		draw_set_transform(pos, angle, Vector2.ONE)
 		if kind == 0:
-			draw_circle(Vector2(1.0, 1.5), size * 0.72, Color(0.20, 0.14, 0.10, 0.32))
+			draw_circle(Vector2(1.0, 1.5), d_size * 0.72, Color(0.05, 0.08, 0.10, 0.34))
 			draw_colored_polygon(PackedVector2Array([
-				Vector2(-size, size * 0.25), Vector2(-size * 0.55, -size * 0.72),
-				Vector2(size * 0.48, -size * 0.82), Vector2(size, size * 0.10),
-				Vector2(size * 0.38, size * 0.68),
+				Vector2(-d_size, d_size * 0.25), Vector2(-d_size * 0.55, -d_size * 0.72),
+				Vector2(d_size * 0.48, -d_size * 0.82), Vector2(d_size, d_size * 0.10),
+				Vector2(d_size * 0.38, d_size * 0.68),
 			]), stone_shades[shade])
-			draw_line(Vector2(-size * 0.55, -size * 0.72), Vector2(size * 0.48, -size * 0.82), stone_shades[4].lightened(0.12), 0.8)
+			draw_line(Vector2(-d_size * 0.55, -d_size * 0.72), Vector2(d_size * 0.48, -d_size * 0.82), stone_shades[4].lightened(0.16), 0.8)
 		elif kind == 1:
-			draw_rect(Rect2(-size * 0.85, -size * 0.42, size * 1.7, size * 0.84), stone_shades[3 + (shade % 2)])
-			draw_rect(Rect2(-size * 0.45, -size * 0.32, size * 0.62, size * 0.18), stone_shades[shade].lightened(0.10))
+			draw_rect(Rect2(-d_size * 0.85, -d_size * 0.42, d_size * 1.7, d_size * 0.84), stone_shades[3 + (shade % 2)])
+			draw_rect(Rect2(-d_size * 0.45, -d_size * 0.32, d_size * 0.62, d_size * 0.18), stone_shades[shade].lightened(0.12))
 		else:
-			draw_circle(Vector2.ZERO, size * 0.58, stone_shades[shade])
-			draw_circle(Vector2(-size * 0.18, -size * 0.20), size * 0.28, stone_shades[shade].lightened(0.16))
+			draw_circle(Vector2.ZERO, d_size * 0.58, stone_shades[shade])
+			draw_circle(Vector2(-d_size * 0.18, -d_size * 0.20), d_size * 0.28, stone_shades[shade].lightened(0.18))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# Seamless procedural WWII surface grain over ground & roads
+	# Seamless procedural surface grain
 	if VisualAssets.ground_grain != null:
 		for gy in range(5):
 			for gx in range(8):
 				draw_texture(VisualAssets.ground_grain, Vector2(gx * 128.0, gy * 128.0))
 
-	# 3. Enemy Spawn Gate Barricades & Directional Chevrons
+	# 3. Armored Enemy Warp / Drop-Zone Portals & Pulsing Tactical Chevrons
 	var pulse: float = 0.5 + 0.5 * sin(_anim_time * 4.5)
 	for sp_info_val in spawn_tiles:
 		var sp_info: Dictionary = sp_info_val
@@ -262,10 +299,14 @@ func _draw() -> void:
 		var dir: Vector2 = sp_info["dir"]
 		var angle: float = dir.angle()
 		draw_set_transform(s_pos, angle, Vector2.ONE)
-		draw_rect(Rect2(-26, -24, 16, 48), Color(0.22, 0.21, 0.19))
-		draw_rect(Rect2(-26, -24, 16, 48), Color(0.75, 0.26, 0.18), false, 2.0)
-		var arrow_col := Color(0.95, 0.36, 0.24, 0.50 + pulse * 0.45)
-		for offset_x: float in [-4.0, 9.0]:
+		# Armored gate emitter pylons
+		draw_rect(Rect2(-28, -25, 16, 50), Color(0.12, 0.15, 0.18))
+		draw_rect(Rect2(-28, -25, 16, 50), Color(0.95, 0.30, 0.22), false, 2.0)
+		# Glowing plasma portal line
+		draw_line(Vector2(-12, -22), Vector2(-12, 22), Color(1.0, 0.28, 0.20, 0.35 + pulse * 0.45), 6.0)
+		draw_line(Vector2(-12, -22), Vector2(-12, 22), Color(1.0, 0.72, 0.45, 0.85), 2.0)
+		var arrow_col := Color(1.0, 0.38, 0.24, 0.52 + pulse * 0.45)
+		for offset_x: float in [-3.0, 10.0]:
 			draw_polyline(PackedVector2Array([
 				Vector2(offset_x - 6, -11),
 				Vector2(offset_x + 5, 0),
@@ -273,7 +314,7 @@ func _draw() -> void:
 			]), arrow_col, 3.0)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
-	# 4. Fortified Command Bunker(s)
+	# 4. Orbital Defense Command Core(s)
 	for b_tile_val in bunker_tiles:
 		var b_tile: Vector2i = b_tile_val
 		_draw_bunker(GameData.grid_to_world(b_tile))
@@ -336,10 +377,19 @@ func draw_overlays(overlay_canvas: CanvasItem) -> void:
 		overlay_canvas.draw_line(target_center + Vector2(-14, 0), target_center + Vector2(14, 0), tint, 2.0)
 		overlay_canvas.draw_line(target_center + Vector2(0, -14), target_center + Vector2(0, 14), tint, 2.0)
 
-	# Subtle tile hover outline
+	# Subtle holographic cyan corner brackets on tile hover
 	elif GameData.is_in_grid(hover_grid) and radial_range_preview.is_empty():
 		var rect := Rect2(hover_grid.x * ts + 2, hover_grid.y * ts + 2, ts - 4, ts - 4)
-		overlay_canvas.draw_rect(rect, Color(0.90, 0.86, 0.72, 0.28), false, 1.5)
+		var hc := Color(0.26, 0.88, 0.98, 0.52)
+		var arm := 11.0
+		var tl := rect.position
+		var tr := Vector2(rect.end.x, rect.position.y)
+		var bl := Vector2(rect.position.x, rect.end.y)
+		var br := rect.end
+		overlay_canvas.draw_polyline(PackedVector2Array([tl + Vector2(0, arm), tl, tl + Vector2(arm, 0)]), hc, 1.8)
+		overlay_canvas.draw_polyline(PackedVector2Array([tr + Vector2(-arm, 0), tr, tr + Vector2(0, arm)]), hc, 1.8)
+		overlay_canvas.draw_polyline(PackedVector2Array([bl + Vector2(0, -arm), bl, bl + Vector2(arm, 0)]), hc, 1.8)
+		overlay_canvas.draw_polyline(PackedVector2Array([br + Vector2(-arm, 0), br, br + Vector2(0, -arm)]), hc, 1.8)
 
 	# On-map clickable Spawn Wave Badges (START / NEXT WAVE countdown ring!)
 	if wave_can_call:
@@ -366,7 +416,7 @@ func draw_overlays(overlay_canvas: CanvasItem) -> void:
 				bp + Vector2(-5, -7), bp + Vector2(8, 0), bp + Vector2(-5, 7)
 			]), col)
 			if _font != null and hovered:
-				var tip: String = "ANGRIFF STARTEN [N]" if wave_is_ready else "NÄCHSTE WELLE [N]"
+				var tip: String = Loc.pick("ANGRIFF STARTEN [N]", "START ASSAULT [N]") if wave_is_ready else Loc.pick("NÄCHSTE WELLE [N]", "NEXT WAVE [N]")
 				var tw := float(tip.length()) * 6.8 + 14.0
 				var tx := clampf(bp.x - tw * 0.5, 6.0, 1018.0 - tw)
 				var ty := bp.y - r - 24.0 if bp.y > 60.0 else bp.y + r + 8.0
@@ -377,7 +427,8 @@ func draw_overlays(overlay_canvas: CanvasItem) -> void:
 	# Clean obstacle hover info pill
 	if is_instance_valid(hovered_obstacle) and hovered_obstacle.hp > 0.0 and _font != null and radial_range_preview.is_empty():
 		var hp_i := int(ceil(hovered_obstacle.hp))
-		var tip: String = "%s • %d HP • +$%d (Klick: Ziel)" % [hovered_obstacle.display_name, hp_i, hovered_obstacle.reward]
+		var o_name := Loc.obstacle_name(hovered_obstacle.obstacle_type)
+		var tip: String = Loc.pick("%s • %d HP • +$%d (Klick: Ziel)", "%s • %d HP • +$%d (Click: Lock)") % [o_name, hp_i, hovered_obstacle.reward]
 		var tw := float(tip.length()) * 6.3 + 14.0
 		var tx := clampf(hovered_obstacle.position.x - tw * 0.5, 6.0, 1018.0 - tw)
 		var ty := hovered_obstacle.position.y - 48.0 if hovered_obstacle.position.y > 64.0 else hovered_obstacle.position.y + 32.0
@@ -389,62 +440,89 @@ func draw_overlays(overlay_canvas: CanvasItem) -> void:
 func _draw_bunker(pos: Vector2) -> void:
 	var flash := _bunker_flash > 0.0
 	var hp_ratio := clampf(float(bunker_hp) / float(maxi(1, bunker_max_hp)), 0.0, 1.0)
-	var concrete := Color(0.46, 0.48, 0.45) if not flash else Color(0.92, 0.40, 0.32)
-	var roof := Color(0.32, 0.35, 0.32) if not flash else Color(0.82, 0.32, 0.25)
-	var dark := Color(0.13, 0.14, 0.13)
+	var ti_hull := Color(0.24, 0.30, 0.34) if not flash else Color(0.92, 0.36, 0.28)
+	var ti_roof := Color(0.15, 0.20, 0.24) if not flash else Color(0.82, 0.28, 0.22)
+	var dark := Color(0.07, 0.10, 0.12)
+	var core_col := Color(0.22, 0.90, 0.98)
+	if hp_ratio <= 0.35:
+		core_col = Color(1.0, 0.28, 0.22)
+	elif hp_ratio <= 0.65:
+		core_col = Color(0.96, 0.72, 0.22)
 
-	# Sandbag perimeter collar
-	for i in range(12):
-		var a := float(i) * TAU / 12.0
-		var sp := pos + Vector2(cos(a), sin(a)) * 30.5
-		draw_circle(sp, 5.2, Color(0.50, 0.46, 0.36))
-		draw_arc(sp, 5.2, 0.0, TAU, 8, Color(0.24, 0.22, 0.18), 1.0)
+	# Perimeter energy-shield emitter pylons + faint holographic force-ring
+	var shield_pts := PackedVector2Array()
+	for i in range(6):
+		var a := float(i) * TAU / 6.0 + PI / 6.0
+		var sp := pos + Vector2(cos(a), sin(a)) * 31.0
+		shield_pts.append(sp)
+	if hp_ratio > 0.35:
+		var s_loop: PackedVector2Array = shield_pts.duplicate()
+		s_loop.append(shield_pts[0])
+		draw_polyline(s_loop, Color(core_col.r, core_col.g, core_col.b, 0.28), 3.6)
+		draw_polyline(s_loop, Color(core_col.r, core_col.g, core_col.b, 0.68), 1.3)
+	for sp_v: Vector2 in shield_pts:
+		draw_circle(sp_v, 4.4, Color(0.18, 0.24, 0.28))
+		draw_arc(sp_v, 4.4, 0.0, TAU, 8, dark, 1.2)
+		draw_circle(sp_v, 2.0, core_col)
 
-	# Heavy bunker shadow & concrete fortress body
-	draw_rect(Rect2(pos.x - 26, pos.y - 24, 56, 54), Color(0, 0, 0, 0.48))
-	draw_rect(Rect2(pos.x - 27, pos.y - 27, 54, 54), concrete)
-	draw_rect(Rect2(pos.x - 27, pos.y - 27, 54, 54), dark, false, 2.6)
-	for off: Vector2 in [Vector2(-21, -21), Vector2(21, -21), Vector2(-21, 21), Vector2(21, 21)]:
-		draw_circle(pos + off, 3.0, dark)
+	# Heavy octagonal Orbital Command Core chassis
+	var outer_oct := _bunker_oct(pos + Vector2(2.0, 3.0), 28.0)
+	draw_colored_polygon(outer_oct, Color(0.02, 0.03, 0.04, 0.52))
+	var hull_oct := _bunker_oct(pos, 27.5)
+	draw_colored_polygon(hull_oct, ti_hull)
+	var hull_o: PackedVector2Array = hull_oct.duplicate()
+	hull_o.append(hull_oct[0])
+	draw_polyline(hull_o, dark, 2.4)
 
-	# Armored upper command dome
-	draw_rect(Rect2(pos.x - 18, pos.y - 18, 36, 36), roof)
-	draw_rect(Rect2(pos.x - 18, pos.y - 18, 36, 36), dark, false, 2.0)
+	# Upper armored citadel deck
+	var inner_oct := _bunker_oct(pos, 19.5)
+	draw_colored_polygon(inner_oct, ti_roof)
+	var inner_o: PackedVector2Array = inner_oct.duplicate()
+	inner_o.append(inner_oct[0])
+	draw_polyline(inner_o, Color(core_col.r, core_col.g, core_col.b, 0.55), 1.6)
 
-	# Warm command bunker firing slits
-	var slit_col := Color(0.95, 0.72, 0.28, 0.75) if hp_ratio > 0.35 else Color(0.95, 0.25, 0.20, 0.85)
-	draw_rect(Rect2(pos.x - 13, pos.y - 22, 26, 4), Color(0.07, 0.08, 0.07))
-	draw_rect(Rect2(pos.x - 11, pos.y - 21, 22, 2), slit_col)
-	draw_rect(Rect2(pos.x - 13, pos.y + 18, 26, 4), Color(0.07, 0.08, 0.07))
-	draw_rect(Rect2(pos.x - 11, pos.y + 19, 22, 2), slit_col)
+	# Glowing tactical command vents
+	draw_rect(Rect2(pos.x - 12, pos.y - 22, 24, 3.5), Color(0.05, 0.08, 0.10))
+	draw_rect(Rect2(pos.x - 10, pos.y - 21.2, 20, 1.8), core_col)
+	draw_rect(Rect2(pos.x - 12, pos.y + 18.5, 24, 3.5), Color(0.05, 0.08, 0.10))
+	draw_rect(Rect2(pos.x - 10, pos.y + 19.3, 20, 1.8), core_col)
 
-	# Rotating mini command radar antenna on bunker roof
-	var ra := _anim_time * 1.6
-	draw_circle(pos, 10.0, Color(0.22, 0.25, 0.22))
-	draw_arc(pos, 10.0, 0.0, TAU, 16, dark, 1.5)
-	draw_line(pos, pos + Vector2(cos(ra), sin(ra)) * 11.0, Color(0.88, 0.74, 0.32), 2.2)
-	draw_circle(pos, 4.2, Color(0.88, 0.72, 0.30))
+	# Glowing central plasma reactor core + rotating orbital radar scanner
+	var ra := _anim_time * 1.9
+	if VisualAssets.soft_glow != null:
+		var glow_a := 0.32 + 0.14 * sin(_anim_time * 4.5)
+		draw_texture_rect(VisualAssets.soft_glow, Rect2(pos - Vector2(24, 24), Vector2(48, 48)), false, Color(core_col.r, core_col.g, core_col.b, glow_a))
+	draw_circle(pos, 11.5, Color(0.08, 0.13, 0.16))
+	draw_arc(pos, 11.5, 0.0, TAU, 20, core_col, 1.8)
+	draw_arc(pos, 15.0, ra, ra + 1.4, 12, Color(core_col.r, core_col.g, core_col.b, 0.78), 2.0)
+	draw_arc(pos, 15.0, ra + PI, ra + PI + 1.4, 12, Color(core_col.r, core_col.g, core_col.b, 0.78), 2.0)
+	draw_line(pos, pos + Vector2(cos(ra), sin(ra)) * 10.5, core_col, 2.0)
+	draw_circle(pos, 5.2, core_col)
+	draw_circle(pos, 2.4, Color(0.92, 1.0, 1.0))
 
-	# Progressive cracks when damaged
+	# Progressive hull cracks when damaged
 	if hp_ratio < 0.65:
-		draw_line(pos + Vector2(-18, -12), pos + Vector2(-4, -3), dark, 1.8)
-		draw_line(pos + Vector2(16, 14), pos + Vector2(5, 4), dark, 1.8)
+		draw_line(pos + Vector2(-17, -11), pos + Vector2(-4, -3), dark, 1.8)
+		draw_line(pos + Vector2(15, 13), pos + Vector2(5, 4), dark, 1.8)
 	# Emergency red beacon glow when critical
 	if hp_ratio <= 0.35 and VisualAssets.soft_glow != null:
-		var alarm := 0.35 + 0.45 * absf(sin(_anim_time * 7.0))
-		draw_texture_rect(VisualAssets.soft_glow, Rect2(pos - Vector2(36, 36), Vector2(72, 72)), false, Color(1.0, 0.18, 0.12, alarm))
+		var alarm := 0.38 + 0.45 * absf(sin(_anim_time * 7.0))
+		draw_texture_rect(VisualAssets.soft_glow, Rect2(pos - Vector2(38, 38), Vector2(76, 76)), false, Color(1.0, 0.18, 0.12, alarm))
 
 	# Bunker HP bar
 	var w := 48.0
 	var h := 6.0
 	var bx := pos.x - w * 0.5
-	var by := pos.y - 36.0
+	var by := pos.y - 38.0
 	if by < 4.0:
-		by = pos.y + 30.0
-	draw_rect(Rect2(bx - 1, by - 1, w + 2, h + 2), Color(0.05, 0.06, 0.05, 0.94))
-	var bar_col := Color(0.40, 0.82, 0.38)
-	if hp_ratio <= 0.35:
-		bar_col = Color(0.94, 0.26, 0.20)
-	elif hp_ratio <= 0.65:
-		bar_col = Color(0.92, 0.72, 0.24)
-	draw_rect(Rect2(bx, by, w * hp_ratio, h), bar_col)
+		by = pos.y + 32.0
+	draw_rect(Rect2(bx - 1, by - 1, w + 2, h + 2), Color(0.04, 0.07, 0.09, 0.94))
+	draw_rect(Rect2(bx, by, w * hp_ratio, h), core_col)
+
+
+func _bunker_oct(center: Vector2, r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in range(8):
+		var a := float(i) * TAU / 8.0 + PI / 8.0
+		pts.append(center + Vector2(cos(a), sin(a)) * r)
+	return pts

@@ -185,7 +185,7 @@ func _rebuild_buttons() -> void:
 			_buttons.append({
 				"id": t_id,
 				"offset": off,
-				"label": str(cfg["short_name"]),
+				"label": Loc.tower_short(t_id),
 				"sublabel": "$%d" % cost,
 				"accent": cfg["accent"],
 				"enabled": _current_gold >= cost,
@@ -199,7 +199,7 @@ func _rebuild_buttons() -> void:
 			_buttons.append({
 				"id": "upgrade",
 				"offset": Vector2(0.0, -RING_RADIUS),
-				"label": "UP ST.%d" % (target_tower.level + 1),
+				"label": Loc.pick("UP ST.%d", "UP T%d") % (target_tower.level + 1),
 				"sublabel": "$%d" % u_cost,
 				"accent": Color(0.45, 0.85, 0.44),
 				"enabled": _current_gold >= u_cost,
@@ -210,8 +210,8 @@ func _rebuild_buttons() -> void:
 			_buttons.append({
 				"id": "upgrade",
 				"offset": Vector2(0.0, -RING_RADIUS),
-				"label": "IM HANGAR FREISCHALTEN",
-				"sublabel": "HANGAR",
+				"label": Loc.pick("IN DEFENSE RESEARCH FREISCHALTEN", "UNLOCK IN DEFENSE RESEARCH"),
+				"sublabel": "RESEARCH",
 				"accent": Color(0.84, 0.64, 0.26),
 				"enabled": false,
 				"range_preview": 0.0,
@@ -222,7 +222,7 @@ func _rebuild_buttons() -> void:
 				"id": "upgrade",
 				"offset": Vector2(0.0, -RING_RADIUS),
 				"label": "MAX",
-				"sublabel": "ST.3",
+				"sublabel": Loc.pick("ST.3", "T3"),
 				"accent": Color(0.86, 0.72, 0.30),
 				"enabled": false,
 				"range_preview": 0.0,
@@ -232,7 +232,7 @@ func _rebuild_buttons() -> void:
 		_buttons.append({
 			"id": "sell",
 			"offset": Vector2(0.0, RING_RADIUS),
-			"label": "VERKAUF",
+			"label": Loc.pick("VERKAUF", "SELL"),
 			"sublabel": "+$%d" % target_tower.get_sell_value(),
 			"accent": Color(0.90, 0.40, 0.30),
 			"enabled": true,
@@ -241,11 +241,11 @@ func _rebuild_buttons() -> void:
 		})
 
 		if target_tower.tower_id != "slow" and target_tower.tower_id != "radar":
-			var p_short: String = str(GameData.TARGET_PRIORITY_SHORT.get(target_tower.target_priority, "ERSTER"))
+			var p_short: String = Loc.priority_short(target_tower.target_priority)
 			_buttons.append({
 				"id": "priority",
 				"offset": Vector2(RING_RADIUS, 0.0),
-				"label": "ZIEL",
+				"label": Loc.pick("ZIEL", "TARGET"),
 				"sublabel": p_short,
 				"accent": Color(0.44, 0.80, 0.92),
 				"enabled": true,
