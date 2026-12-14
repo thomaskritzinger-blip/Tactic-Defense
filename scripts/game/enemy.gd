@@ -216,7 +216,7 @@ func _draw() -> void:
 		"apc":
 			_draw_apc(flash)
 		"light_tank":
-			_draw_tank(flash, 1.0, false, false)
+			_draw_light_tank(flash)
 		"medium_tank":
 			_draw_tank(flash, 1.18, false, false)
 		"heavy_tank":
@@ -455,3 +455,86 @@ func _draw_tank(flash: bool, scale_f: float, heavy: bool, boss: bool) -> void:
 		if heavy:
 			draw_rect(Rect2(barrel_len - 2.0, -3.4, 4.2, 6.8), Color(0.30, 0.32, 0.30))
 		draw_circle(Vector2(-2.6, 0), tr * 0.38, col.darkened(0.20))
+
+
+func _draw_light_tank(flash: bool) -> void:
+	var hull_col := Color(0.30, 0.34, 0.39) if not flash else Color(0.95, 0.93, 0.88)
+	var armor_col := Color(0.39, 0.44, 0.50) if not flash else hull_col
+	var dark := Color(0.10, 0.12, 0.15)
+	var track_col := Color(0.16, 0.18, 0.21)
+	var steel := Color(0.49, 0.54, 0.59) if not flash else hull_col
+
+	draw_rect(Rect2(-15.0, -11.0, 34.0, 25.0), Color(0, 0, 0, 0.42))
+
+	# Compact parallel tracks with exposed road wheels and moving tread cleats.
+	for side in [-1.0, 1.0]:
+		var track_y: float = side * 9.5
+		draw_rect(Rect2(-16.5, track_y - 2.5, 33.0, 5.0), track_col)
+		draw_rect(Rect2(-14.8, track_y - 1.7, 29.5, 3.4), Color(0.25, 0.28, 0.31))
+		var tread_shift := fmod(_walk_anim * 2.0, 4.5)
+		var tread_x := -16.0 + tread_shift
+		while tread_x < 17.0:
+			draw_line(Vector2(tread_x, track_y - 2.2), Vector2(tread_x, track_y + 2.2), Color(0.39, 0.42, 0.45), 0.8)
+			tread_x += 4.5
+		for wheel_x in [-11.5, -6.0, -0.5, 5.0, 10.5]:
+			draw_circle(Vector2(wheel_x, track_y), 2.0, dark)
+			draw_circle(Vector2(wheel_x, track_y), 1.15, Color(0.43, 0.47, 0.50))
+			draw_circle(Vector2(wheel_x, track_y), 0.45, dark)
+
+	# Low angular hull, tapered at the front and broad over the tracks.
+	var hull := PackedVector2Array([
+		Vector2(-15.0, -7.0), Vector2(-12.0, -8.2), Vector2(8.5, -8.2),
+		Vector2(13.0, -6.2), Vector2(16.0, -3.2), Vector2(16.0, 3.2),
+		Vector2(13.0, 6.2), Vector2(8.5, 8.2), Vector2(-12.0, 8.2),
+		Vector2(-15.0, 7.0)
+	])
+	draw_colored_polygon(hull, hull_col)
+	var hull_outline: PackedVector2Array = hull.duplicate()
+	hull_outline.append(hull[0])
+	draw_polyline(hull_outline, dark, 1.5)
+	draw_line(Vector2(-11.5, -7.0), Vector2(8.0, -7.0), steel, 0.9)
+	draw_line(Vector2(-11.5, 7.0), Vector2(8.0, 7.0), dark, 0.9)
+
+	# Side armor and the sloped front plate pick up the reference's layered steel panels.
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-10.0, -7.3), Vector2(7.5, -7.3), Vector2(11.0, -5.7),
+		Vector2(8.0, -4.7), Vector2(-9.0, -5.0)
+	]), armor_col)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-10.0, 7.3), Vector2(7.5, 7.3), Vector2(11.0, 5.7),
+		Vector2(8.0, 4.7), Vector2(-9.0, 5.0)
+	]), hull_col.darkened(0.18))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(9.0, -5.8), Vector2(14.0, -4.2), Vector2(15.2, -2.3),
+		Vector2(15.2, 2.3), Vector2(14.0, 4.2), Vector2(9.0, 5.8),
+		Vector2(10.3, 0.0)
+	]), hull_col.lightened(0.08))
+	draw_line(Vector2(10.2, -4.8), Vector2(14.2, -3.4), steel, 0.7)
+	draw_line(Vector2(10.2, 4.8), Vector2(14.2, 3.4), dark, 0.7)
+
+	# Rear engine deck and louvered vents.
+	draw_rect(Rect2(-13.0, -4.7, 4.2, 9.4), hull_col.darkened(0.24))
+	for vent in range(4):
+		var vent_x := -12.1 + float(vent) * 0.8
+		draw_line(Vector2(vent_x, -3.5), Vector2(vent_x, 3.5), steel.darkened(0.34), 0.7)
+	draw_rect(Rect2(-7.4, -5.7, 3.2, 11.4), hull_col.lightened(0.06))
+	draw_rect(Rect2(-7.4, -5.7, 3.2, 11.4), dark, false, 0.8)
+
+	# Small centered turret, rotating cannon, and hatch details.
+	draw_circle(Vector2(-0.2, 0.0), 7.0, dark)
+	draw_circle(Vector2(-0.2, 0.0), 6.2, armor_col)
+	draw_arc(Vector2(-0.2, 0.0), 6.2, 0.0, TAU, 20, steel, 0.9)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-5.3, -3.5), Vector2(-3.2, -5.0), Vector2(2.8, -4.2),
+		Vector2(5.2, -2.0), Vector2(5.2, 2.0), Vector2(2.8, 4.2),
+		Vector2(-3.2, 5.0), Vector2(-5.3, 3.5)
+	]), hull_col.lightened(0.12))
+	draw_rect(Rect2(4.0, -1.5, 9.0, 3.0), dark)
+	draw_rect(Rect2(5.0, -0.8, 7.0, 0.65), steel)
+	draw_rect(Rect2(12.2, -2.0, 2.8, 4.0), armor_col.darkened(0.16))
+	draw_line(Vector2(12.8, -1.1), Vector2(14.3, -1.1), steel, 0.6)
+	draw_circle(Vector2(-1.6, 0.0), 2.3, hull_col.darkened(0.22))
+	draw_arc(Vector2(-1.6, 0.0), 2.3, 0.0, TAU, 14, steel, 0.7)
+	draw_line(Vector2(-3.0, -1.2), Vector2(-0.4, -1.2), steel, 0.6)
+	draw_rect(Rect2(5.8, -5.6, 1.3, 1.3), Color(0.72, 0.25, 0.20) if not flash else hull_col)
+	draw_rect(Rect2(5.8, 4.3, 1.3, 1.3), Color(0.72, 0.25, 0.20) if not flash else hull_col)
